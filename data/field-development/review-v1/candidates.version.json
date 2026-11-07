@@ -1,0 +1,101 @@
+{
+  "dataset_version": "review-0bba5f3c907bfb68",
+  "input_sha256": "0bba5f3c907bfb683e57896b2858f682267a9e122848803ace5d4e6e38f7fabb",
+  "rows": 726,
+  "source_class_domain_counts": [
+    {
+      "source": "bwh3zbpkpv",
+      "label": "healthy",
+      "domain": "natural_background",
+      "count": 12
+    },
+    {
+      "source": "bwh3zbpkpv",
+      "label": "healthy",
+      "domain": "staged_plain",
+      "count": 72
+    },
+    {
+      "source": "bwh3zbpkpv",
+      "label": "septoria",
+      "domain": "natural_background",
+      "count": 10
+    },
+    {
+      "source": "bwh3zbpkpv",
+      "label": "septoria",
+      "domain": "staged_plain",
+      "count": 85
+    },
+    {
+      "source": "jttrv2w27r",
+      "label": "early_blight",
+      "domain": "staged_plain",
+      "count": 99
+    },
+    {
+      "source": "jttrv2w27r",
+      "label": "healthy",
+      "domain": "staged_plain",
+      "count": 94
+    },
+    {
+      "source": "jttrv2w27r",
+      "label": "late_blight",
+      "domain": "staged_plain",
+      "count": 90
+    },
+    {
+      "source": "plantdoc",
+      "label": "early_blight",
+      "domain": "natural_background",
+      "count": 59
+    },
+    {
+      "source": "plantdoc",
+      "label": "early_blight",
+      "domain": "staged_plain",
+      "count": 9
+    },
+    {
+      "source": "plantdoc",
+      "label": "healthy",
+      "domain": "natural_background",
+      "count": 19
+    },
+    {
+      "source": "plantdoc",
+      "label": "healthy",
+      "domain": "staged_plain",
+      "count": 17
+    },
+    {
+      "source": "plantdoc",
+      "label": "late_blight",
+      "domain": "natural_background",
+      "count": 64
+    },
+    {
+      "source": "plantdoc",
+      "label": "late_blight",
+      "domain": "staged_plain",
+      "count": 20
+    },
+    {
+      "source": "plantdoc",
+      "label": "septoria",
+      "domain": "natural_background",
+      "count": 58
+    },
+    {
+      "source": "plantdoc",
+      "label": "septoria",
+      "domain": "staged_plain",
+      "count": 18
+    }
+  ],
+  "healthy_review_rows": 214,
+  "physical_ids_supplied": 0,
+  "ready_for_splits": false,
+  "reason": "Pending grouping, label evidence and prior-overlap sign-off. Expansion batch remains separate."
+}

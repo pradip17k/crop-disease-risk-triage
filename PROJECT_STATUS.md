@@ -1,6 +1,6 @@
 # Project status — read this first
 
-Last updated: 6 November 2026, Nepal time.
+Last updated: 7 November 2026, Nepal time.
 
 This is the current project reference. Update it after each meaningful implementation, experiment or user decision. Historical details live in docs/HANDOFF.md; actual metrics come from saved experiment files, not recollection.
 
@@ -27,7 +27,7 @@ This is the current project reference. Update it after each meaningful implement
 | Unknown-input scoring | Energy score implemented; measured ranking poor; no validated live cutoff |
 | Quality checks | Exposure/detail plus alpha/checkerboard-cutout heuristics; not a learned leaf detector |
 | Guidance | Disabled: no validated policy or complete curated management KB |
-| Tests | 44 passing in `.venv`, including actual ONNX inference |
+| Tests | 50 passing in `.venv`, including actual ONNX inference |
 
 ## Actual pilot-v1 evidence — do not overwrite
 
@@ -163,3 +163,9 @@ Created public repository https://github.com/pradip17k/crop-disease-risk-triage 
 ## Shareable training-image folder — 6 November 2026
 
 Added training_images/ with475 original active source-v2 train-role photographs grouped by class, manifest with source URLs/groups/hashes, and PlantVillage CC BY-SA3.0 attribution. All475 copies verified against saved SHA-256 values; evaluation/calibration roles and untrained field candidates excluded. Original data paths and model unchanged.
+
+## Reviewed supplied split tools — 7 November 2026
+
+Adapted supplied grouping/split script and healthy-review checklist to existing provenance and six-role protocol. Added ml/field_review_manifest.py, ml/make_field_splits.py, docs/HEALTHY_LABEL_REVIEW_CHECKLIST.md and docs/SUPPLIED_SPLIT_REVIEW.md. Grouping unions shared session/plant/site/physical/scene/hash/path/cross-source identities and requires documented review; field-only final test and all-class/configured quota checks fail closed. No synthetic plant/session identities or disease relabels.
+
+Built data/field-development/review-v1/candidates.csv:726 pending representatives,214 healthy-labelled (31 natural-background,183 staged/plain), dataset version review-0bba5f3c907bfb68.726 original file checksums verified;117 top-level EXIF records,67 candidate dates, no independence inferred.40-image expansion remains separate. Attempted real split refused missing evidence; no splits.csv created, no training run.50 tests pass. Next: provenance-backed session/plant and healthy-label review in this ledger, complete expansion overlap audit, then approve a documented subset or revise infeasible quotas before freezing roles. Data/domain limitations are measured; leakage in the historical50% score and architecture irrelevance remain unproven hypotheses.

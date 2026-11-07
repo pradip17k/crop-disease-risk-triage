@@ -1,0 +1,412 @@
+{
+  "manifest_sha256": "586101f4f71ba96cabe71fcb122759238798eca079ecc216b9e932ff4c5d0695",
+  "counts": {
+    "verified_files": 726,
+    "any_exif": 117
+  },
+  "top_level_exif_date_candidates": [
+    {
+      "id": "plantdoc:102064c77f6be2bcce87abf387025f9fe75ea8c2",
+      "dates": [
+        "2013:06:28 09:07:54"
+      ]
+    },
+    {
+      "id": "plantdoc:103729d2784c286a8bd4cc448db5c845689c372b",
+      "dates": [
+        "2012:08:23 20:38:21"
+      ]
+    },
+    {
+      "id": "plantdoc:12ef238edc90e847aed834ea381e7e3d669b4109",
+      "dates": [
+        "2016:05:29 20:10:21"
+      ]
+    },
+    {
+      "id": "plantdoc:15d414d97c25e19947d245055f79e920e0eba3f2",
+      "dates": [
+        "2013:06:09 15:12:52"
+      ]
+    },
+    {
+      "id": "plantdoc:1b5bb51ff6f6e34f7b56f7beee37521dd5a6ffbf",
+      "dates": [
+        "2014:06:03 10:08:33"
+      ]
+    },
+    {
+      "id": "plantdoc:1f7f1658c6e4c833aa4b3021e51d35a02d90876c",
+      "dates": [
+        "2012:02:15 15:48:09"
+      ]
+    },
+    {
+      "id": "plantdoc:20a8bfa7a96e704c91d1671aadfe07267737880f",
+      "dates": [
+        "2015:08:19 10:03:32"
+      ]
+    },
+    {
+      "id": "plantdoc:241ce66f68b99d29d977daa012a6be341eb787cb",
+      "dates": [
+        "2015:07:28 14:21:53"
+      ]
+    },
+    {
+      "id": "plantdoc:25a5135f3adec71aaa1ed0b94cea15943d4ab0b6",
+      "dates": [
+        "2012:07:09 06:42:55"
+      ]
+    },
+    {
+      "id": "plantdoc:26cb7d883bdfc90169494d2f00eda0ff444db474",
+      "dates": [
+        "2011:10:26 14:04:51"
+      ]
+    },
+    {
+      "id": "plantdoc:2cc5380be34e52c4794c94b8d47cdae7d8398a29",
+      "dates": [
+        "2015:07:31 15:41:46"
+      ]
+    },
+    {
+      "id": "plantdoc:2e9474ebe7da7d6e219656b9f7584e67a281f641",
+      "dates": [
+        "2013:06:23 10:02:18"
+      ]
+    },
+    {
+      "id": "plantdoc:329538cb4cacdffee57fbd37980ebf32d45cfcac",
+      "dates": [
+        "2008:08:19 21:42:33"
+      ]
+    },
+    {
+      "id": "plantdoc:34166b77301b034f8e9baf5b7c903f08bfddc06b",
+      "dates": [
+        "2012:04:27 12:04:27"
+      ]
+    },
+    {
+      "id": "plantdoc:38f9ba4956d54150d699edc14eb167217e0f894c",
+      "dates": [
+        "2013:05:30 16:38:49"
+      ]
+    },
+    {
+      "id": "plantdoc:3d3c56c2c587ea200c9945f5d62bb72b8e1a7c93",
+      "dates": [
+        "2015:07:06 12:41:23"
+      ]
+    },
+    {
+      "id": "plantdoc:3e8ac16fad6f46986047750939d54bb67844b28e",
+      "dates": [
+        "2009:07:29 15:06:45"
+      ]
+    },
+    {
+      "id": "plantdoc:40a0d215d4432b4644f66742bf34dffe8a416b20",
+      "dates": [
+        "2018:01:08 16:32:32"
+      ]
+    },
+    {
+      "id": "plantdoc:424c98b01a63ef3cd20715f020124d05d41a5419",
+      "dates": [
+        "2009:10:01 17:39:35"
+      ]
+    },
+    {
+      "id": "plantdoc:44779f8b4340cd5c198584fdd3c4b38c8119f787",
+      "dates": [
+        "2010:07:08 03:53:01"
+      ]
+    },
+    {
+      "id": "plantdoc:47ede2167b74dd1896a6df44a8b58e608f548a73",
+      "dates": [
+        "2005.07.12 16.15.05"
+      ]
+    },
+    {
+      "id": "plantdoc:4ba6a3362654030342e1069445e0f0236c2db984",
+      "dates": [
+        "2013:07:10 12:27:29"
+      ]
+    },
+    {
+      "id": "plantdoc:4c336db62fbf0fe430e494d2ab00c44490957319",
+      "dates": [
+        "2016:08:17 12:33:01"
+      ]
+    },
+    {
+      "id": "plantdoc:5195db3c1b52694237061f8db137022c5a9ba660",
+      "dates": [
+        "2014:06:15 15:20:32"
+      ]
+    },
+    {
+      "id": "plantdoc:573b10e5d2dee9310d397c06ce94606d4d44459a",
+      "dates": [
+        "2015:07:28 14:21:14"
+      ]
+    },
+    {
+      "id": "plantdoc:5ac1389e2452e6319657c80bb9c09bbf14dc7954",
+      "dates": [
+        "2010:07:24 18:07:44"
+      ]
+    },
+    {
+      "id": "plantdoc:5c2a3dec8433c98ec5cd9e3576ba97ce080d2d52",
+      "dates": [
+        "2012:05:08 08:09:03"
+      ]
+    },
+    {
+      "id": "plantdoc:5d66ddca03d6740e06280bc98f0a0ca35c4d6b53",
+      "dates": [
+        "2009:09:06 15:07:19"
+      ]
+    },
+    {
+      "id": "plantdoc:5fdc5d2a96e18a8450320478d5416c5a6d9af634",
+      "dates": [
+        "2010:10:02 10:12:57"
+      ]
+    },
+    {
+      "id": "plantdoc:646072a7bf9386d736fe4f95ec97bf7f11e14438",
+      "dates": [
+        "2012:08:23 20:38:19"
+      ]
+    },
+    {
+      "id": "plantdoc:65367cc2ad4eb64c3ee3ce0474b3438a4881cf0e",
+      "dates": [
+        "2017:02:19 19:10:08"
+      ]
+    },
+    {
+      "id": "plantdoc:6c11632e5797dadfeae57309f76d9f58731b49b2",
+      "dates": [
+        "2004:03:05 09:47:18"
+      ]
+    },
+    {
+      "id": "plantdoc:6dab3f69ed6f97aa8be19028e8a5729665cc936b",
+      "dates": [
+        "2009:08:12 08:24:36"
+      ]
+    },
+    {
+      "id": "plantdoc:6e6f099befd73c4167c02e5e3e05f7ce7a6a11f7",
+      "dates": [
+        "2012:05:31 14:32:12"
+      ]
+    },
+    {
+      "id": "plantdoc:71deb2cdbeb355cb9487b894d558637795b5ba1e",
+      "dates": [
+        "2009:06:26 11:34:00"
+      ]
+    },
+    {
+      "id": "plantdoc:7268f481553ce8239879d4aff671ff02c565a911",
+      "dates": [
+        "2010:10:02 10:16:55"
+      ]
+    },
+    {
+      "id": "plantdoc:72b583975df479b3c77f35d1145e6c829f92c1a2",
+      "dates": [
+        "1980:01:01 00:02:03"
+      ]
+    },
+    {
+      "id": "plantdoc:7d9d5e4da99004088f83707d020178a98d6a6fd1",
+      "dates": [
+        "2007-07-02T15:38:23-05:00"
+      ]
+    },
+    {
+      "id": "plantdoc:8027d80577fbe6b950d243283412bce0893152e3",
+      "dates": [
+        "2010:07:11 19:36:17"
+      ]
+    },
+    {
+      "id": "plantdoc:86843de91da50e7cf5d0d1d8305a7db1f633bbee",
+      "dates": [
+        "2014:07:22 07:06:59"
+      ]
+    },
+    {
+      "id": "plantdoc:94d060ecf738f01c1755c8d124e68191b4e2e9df",
+      "dates": [
+        "2010:08:16 02:39:57"
+      ]
+    },
+    {
+      "id": "plantdoc:98004fc92408314ff83ecf64e2f0de20e9a43ade",
+      "dates": [
+        "2016:09:29 16:12:31"
+      ]
+    },
+    {
+      "id": "plantdoc:9937d3250c58ea52ecfc5d71d7075150eff42b79",
+      "dates": [
+        "2012:05:02 22:25:03"
+      ]
+    },
+    {
+      "id": "plantdoc:a49e35a76d7b020eded2c6242bfaa0cc75071bff",
+      "dates": [
+        "2007:06:03 08:05:04"
+      ]
+    },
+    {
+      "id": "plantdoc:ab25882180ac7de249c531cbd41bc9281e92edc4",
+      "dates": [
+        "2007:06:18 14:59:12"
+      ]
+    },
+    {
+      "id": "plantdoc:aee31fb74fc133b76b0300894bb3a0809a6b2c5c",
+      "dates": [
+        "2016:04:26 10:21:26"
+      ]
+    },
+    {
+      "id": "plantdoc:af7363303d6025fb9dbb593c280da38d9b96e17f",
+      "dates": [
+        "2009:07:24 12:50:05"
+      ]
+    },
+    {
+      "id": "plantdoc:b16c792ef72e0c0372579fe77682f184c5316530",
+      "dates": [
+        "2009:07:22 08:53:37"
+      ]
+    },
+    {
+      "id": "plantdoc:b5c90f021623f7e524a9d32a3bd556d5d3531661",
+      "dates": [
+        "2004:08:18 18:16:52"
+      ]
+    },
+    {
+      "id": "plantdoc:b9a626521add1c745721b3be875faa181ce17643",
+      "dates": [
+        "2011:10:26 14:04:39"
+      ]
+    },
+    {
+      "id": "plantdoc:bb8e1376a399bbade7e7f1165e781fd72fbbd62f",
+      "dates": [
+        "2010:08:16 02:40:23"
+      ]
+    },
+    {
+      "id": "plantdoc:bd689556732d1b2e659bd41abd46cae6250de0e5",
+      "dates": [
+        "2011:05:04 15:13:07"
+      ]
+    },
+    {
+      "id": "plantdoc:c4a0ddf6b859c94c66b7f4e8ee80d906fe7a0b62",
+      "dates": [
+        "2013:08:14 13:16:38"
+      ]
+    },
+    {
+      "id": "plantdoc:c8d343b64da16e0d9d217e9c4eec4f1f8a349e46",
+      "dates": [
+        "2010:10:01 08:44:02"
+      ]
+    },
+    {
+      "id": "plantdoc:c9f1f4662b1c5e648608cedc6030e3ec51928a86",
+      "dates": [
+        "2016:07:01 10:27:03"
+      ]
+    },
+    {
+      "id": "plantdoc:ca68fc44c67873e7560a1d11ff5029cb8ff2124e",
+      "dates": [
+        "2014:06:29 13:10:30"
+      ]
+    },
+    {
+      "id": "plantdoc:d101047ea9cf08c929e6b70eb877274b8179d0d9",
+      "dates": [
+        "2009:08:17 05:26:25"
+      ]
+    },
+    {
+      "id": "plantdoc:da0fd8d5d85502e5bf404fb4d9e611e670920764",
+      "dates": [
+        "2014:09:02 16:42:52"
+      ]
+    },
+    {
+      "id": "plantdoc:db36e54417fa22f45b3ca14de9c1f09dd65701b5",
+      "dates": [
+        "2014:08:11 18:44:43"
+      ]
+    },
+    {
+      "id": "plantdoc:dbd7c465e3cee2140ae4637095bdf5d297b19587",
+      "dates": [
+        "2017:07:27 13:04:20"
+      ]
+    },
+    {
+      "id": "plantdoc:e4d426e2ed5d1bc0c0471beead8770329d19a4f1",
+      "dates": [
+        "2009:08:17 05:23:19"
+      ]
+    },
+    {
+      "id": "plantdoc:e7337044bcb5dcbf69145bccbc11d04693c89e3f",
+      "dates": [
+        "2013:08:14 13:10:58"
+      ]
+    },
+    {
+      "id": "plantdoc:ed38f2995eccdf8f017bf02864b2957a7d11ea8e",
+      "dates": [
+        "2005:05:05 21:58:11"
+      ]
+    },
+    {
+      "id": "plantdoc:f00480ed021149f5b061e026489b9dabed2fdb3b",
+      "dates": [
+        "2012:08:20 23:59:51"
+      ]
+    },
+    {
+      "id": "plantdoc:f051e76d6be326537686ba3cd457cba7cd500ef1",
+      "dates": [
+        "2009:07:29 09:27:16"
+      ]
+    },
+    {
+      "id": "plantdoc:f4b12a46985568c9c61e87faf0a8f2d0d2742ad3",
+      "dates": [
+        "2009:07:23 16:28:44"
+      ]
+    },
+    {
+      "id": "plantdoc:f8022a67d55ffa146ba45971a3f856404f8474e2",
+      "dates": [
+        "2013:08:13 17:23:22"
+      ]
+    }
+  ],
+  "limitation": "Top-level EXIF scan only; nested EXIF not exhaustively parsed. Dates do not establish plant/session identity and no groups were inferred."
+}
