@@ -1,0 +1,42 @@
+{
+  "input_sha256": "f8912d68090920dcf5ac7d3657ff7c945ed8ebb64f5e00242315aea7b793c25f",
+  "prior_files": 1767,
+  "prior_inventory_sha256": "22853541e782d10bd57c2cffad94f899b718d4f3f3e5bdfb5197f116809a8883",
+  "failures": [],
+  "prior_matches": [
+    {
+      "candidate_id": "bwh3zbpkpv:d43c3b02-6c80-4fc9-9a67-bd3e5ae188f7",
+      "candidate_sha256": "17dd496414f920a270c0b6ca89da74e7575b117bc54f5aa4d80ef2a841833741",
+      "prior_path": "data/field-development/images/1f4e08072dfa964b9cb7f395c14980ccd9738e9f6028e27349ace1aa04866349",
+      "prior_sha256": "17dd496414f920a270c0b6ca89da74e7575b117bc54f5aa4d80ef2a841833741",
+      "exact_pixels": true,
+      "variant": "rotation_0",
+      "distance": 0,
+      "status": "exact_duplicate"
+    }
+  ],
+  "within_batch": [
+    {
+      "first": "bwh3zbpkpv:5766d556-10f1-4077-8c83-f4092e5dc764",
+      "second": "bwh3zbpkpv:99e00390-03b5-4441-8007-08a9ad3ab209",
+      "first_sha256": "641a04e8b09ef822e5bd05bed03e1b7d3df56e6fc032161909937ee894401b9f",
+      "second_sha256": "641a04e8b09ef822e5bd05bed03e1b7d3df56e6fc032161909937ee894401b9f",
+      "exact_pixels": true,
+      "variant": "rotation_0",
+      "distance": 0,
+      "status": "exact_duplicate"
+    },
+    {
+      "first": "bwh3zbpkpv:6e9de6cc-c2ac-4833-aaeb-fe009f715f92",
+      "second": "bwh3zbpkpv:2bd809c8-88cb-481a-b13a-ff9fada5b58b",
+      "first_sha256": "5a92c98b468e9cfe74e57f80df893c8fdbbe66d4ab94109b182d2114247674f1",
+      "second_sha256": "5a92c98b468e9cfe74e57f80df893c8fdbbe66d4ab94109b182d2114247674f1",
+      "exact_pixels": true,
+      "variant": "rotation_0",
+      "distance": 0,
+      "status": "exact_duplicate"
+    }
+  ],
+  "training_ready": false,
+  "limitation": "Whole-image/rotated/center-crop dHash is candidate screening only. Similarity may be false; absence of a match does not establish independent leaves. No role assignments or diagnoses."
+}
