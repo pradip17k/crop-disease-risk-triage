@@ -3,41 +3,69 @@ import argparse,csv,hashlib,json
 from collections import Counter,defaultdict
 from pathlib import Path
 from ml.audit_manifest import audit
+from ml.pair_registry import exposed_groups
 from ml.prepare_manifest import ROLES
 LABELS={'healthy','early_blight','late_blight','septoria'}
 UNKNOWN={'','unresolved','unknown','na','n/a','none','pending'}
 
 def present(value):return str(value or '').strip().lower() not in UNKNOWN
 
+def validate_reviewed(row):
+    required = ('source', 'sha256', 'path', 'source_url', 'license', 'grouping_evidence',
+                'label_evidence', 'reviewer', 'review_date', 'review_capture_group')
+    if any(not present(row.get(key)) for key in required):
+        raise ValueError('Missing provenance/review evidence: ' + row['id'])
+    if (row.get('grouping_review'), row.get('label_decision'), row.get('overlap_review')) != ('approved', 'keep', 'approved'):
+        raise ValueError('Unapproved review: ' + row['id'])
+    if row.get('review_status') != 'pending_capture_provenance':
+        raise ValueError('Quarantined/excluded image: ' + row['id'])
+    if row['label'] not in LABELS or row['domain'] not in {'natural_background', 'staged_plain'}:
+        raise ValueError('Unsupported label/domain')
+    if not any(present(row.get(key)) for key in ('plant_id', 'session_id', 'site_id', 'physical_capture_group')):
+        raise ValueError('Unresolved physical grouping: ' + row['id'])
+
+
+def capture_groups(rows):
+    """Join known links before removing ineligible rows that may connect two photos."""
+    if not rows:
+        raise ValueError('Empty review manifest')
+    ids = [row['id'] for row in rows]
+    if any(not present(key) for key in ids) or len(set(ids)) != len(ids):
+        raise ValueError('Missing or duplicate IDs')
+    parent = {key: key for key in ids}
+    seen = {}
+
+    def root(key):
+        while parent[key] != key:
+            parent[key] = parent[parent[key]]
+            key = parent[key]
+        return key
+
+    for row in rows:
+        for field in ('review_capture_group', 'sha256', 'path', 'plant_id', 'session_id', 'site_id',
+                      'original_scene_group', 'physical_capture_group', 'cross_source_group', 'review_component'):
+            if not present(row.get(field)):
+                continue
+            source = row['source'] if field in ('plant_id', 'session_id', 'site_id', 'original_scene_group') else ''
+            key = (field, source, row[field].strip())
+            other = seen.setdefault(key, row['id'])
+            parent[root(row['id'])] = root(other)
+
+    components = defaultdict(list)
+    for key in ids:
+        components[root(key)].append(key)
+    names = {key: 'capture:' + hashlib.sha256('|'.join(sorted(members)).encode()).hexdigest()[:24]
+             for key, members in components.items()}
+    return {key: names[root(key)] for key in ids}
+
+
 def group_reviewed(rows):
-    if not rows:raise ValueError('Empty review manifest')
-    ids=[r['id'] for r in rows]
-    if len(set(ids))!=len(ids):raise ValueError('Duplicate IDs')
-    parent={key:key for key in ids};seen={}
-    def root(k):
-        while parent[k]!=k:parent[k]=parent[parent[k]];k=parent[k]
-        return k
-    for r in rows:
-        required=('source','sha256','path','source_url','license','grouping_evidence','label_evidence','reviewer','review_date','review_capture_group')
-        if any(not present(r.get(k)) for k in required):raise ValueError('Missing provenance/review evidence: '+r['id'])
-        if r.get('grouping_review')!='approved' or r.get('label_decision')!='keep' or r.get('overlap_review')!='approved':raise ValueError('Unapproved review: '+r['id'])
-        if r.get('review_status')!='pending_capture_provenance':raise ValueError('Quarantined/excluded image: '+r['id'])
-        if r['label'] not in LABELS or r['domain'] not in {'natural_background','staged_plain'}:raise ValueError('Unsupported label/domain')
-        physical=r.get('physical_capture_group','')
-        if not any(present(r.get(k)) for k in ('plant_id','session_id','site_id')) and not present(physical):raise ValueError('Unresolved physical grouping: '+r['id'])
-        # Union independent identifiers, not concatenated plant+session keys.
-        keys=[('scene',r['review_capture_group']),('sha256',r['sha256']),('path',r['path'])]
-        for k in ('plant_id','session_id','site_id'):
-            if present(r.get(k)):keys.append((k,r['source'],r[k].strip()))
-        if present(physical):keys.append(('physical',physical.strip()))
-        if present(r.get('cross_source_group')):keys.append(('cross_source',r['cross_source_group'].strip()))
-        for key in keys:
-            if key in seen:parent[root(r['id'])]=root(seen[key])
-            else:seen[key]=r['id']
-    components=defaultdict(list)
-    for r in rows:components[root(r['id'])].append(r['id'])
-    names={k:'capture:'+hashlib.sha256('|'.join(sorted(v)).encode()).hexdigest()[:24] for k,v in components.items()}
-    return [dict(r,group=names[root(r['id'])]) for r in rows]
+    for row in rows:
+        validate_reviewed(row)
+    groups = capture_groups(rows)
+    if exposed_groups(rows, groups):
+        raise ValueError('Background-study group present. Export verified images again before splitting.')
+    return [dict(row, group=groups[row['id']]) for row in rows]
 
 def check_splits(rows):
     identities={}

@@ -1,0 +1,271 @@
+{
+  "method": "Mean logits of original, horizontal reflection, and 90-degree counterclockwise rotation.",
+  "scope": "Retrospective model-only evaluation before scanner quality and unsure decisions.",
+  "model_sha256": "477fe388339fe99fc2a493a77961ea1a6b60c145c419d52f66ebdccf3bfe0ff1",
+  "source_manifest_sha256": "b713ef8d655335ff8b4bf9d96c318a61d57e5ec22481f0566e1fb99ced120185",
+  "field_records_sha256": "9b222452c5fa8fdd609c935d2f243ba6d395ab056b0f45e012619d81f383d78d",
+  "candidate_temperature": 1.1885022274370192,
+  "candidate_qhat": 0.758033844353893,
+  "calibration_counts": {
+    "temperature": 32,
+    "conformal": 25
+  },
+  "controlled_test": {
+    "original": {
+      "count": 49,
+      "accuracy": 0.9183673469387755,
+      "macro_f1": 0.9120563797751746,
+      "nll": 0.21910861832142933,
+      "class_order": [
+        "early_blight",
+        "healthy",
+        "late_blight",
+        "septoria"
+      ],
+      "confusion_matrix": [
+        [
+          6,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          8,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          12,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          19
+        ]
+      ],
+      "correct": 45,
+      "in_prediction_set": 47,
+      "recall_counts": {
+        "early_blight": [
+          6,
+          8
+        ],
+        "healthy": [
+          8,
+          8
+        ],
+        "late_blight": [
+          12,
+          12
+        ],
+        "septoria": [
+          19,
+          21
+        ]
+      }
+    },
+    "combined": {
+      "count": 49,
+      "accuracy": 0.9183673469387755,
+      "macro_f1": 0.9001599494896348,
+      "nll": 0.22675455777062992,
+      "class_order": [
+        "early_blight",
+        "healthy",
+        "late_blight",
+        "septoria"
+      ],
+      "confusion_matrix": [
+        [
+          5,
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          8,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          12,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          20
+        ]
+      ],
+      "correct": 45,
+      "in_prediction_set": 47,
+      "recall_counts": {
+        "early_blight": [
+          5,
+          8
+        ],
+        "healthy": [
+          8,
+          8
+        ],
+        "late_blight": [
+          12,
+          12
+        ],
+        "septoria": [
+          20,
+          21
+        ]
+      }
+    },
+    "changed_predictions": [
+      {
+        "id": "2fa126503f633e61d5053672ed26656d3f13825d",
+        "reference": "early_blight",
+        "original": "early_blight",
+        "combined": "septoria"
+      },
+      {
+        "id": "3ea410f0ab26d546e8cdc0e356a37f7924e60b61",
+        "reference": "septoria",
+        "original": "late_blight",
+        "combined": "septoria"
+      }
+    ]
+  },
+  "historical_field": {
+    "original": {
+      "count": 38,
+      "accuracy": 0.5,
+      "macro_f1": 0.43188025210084036,
+      "nll": 2.166040817531757,
+      "class_order": [
+        "early_blight",
+        "healthy",
+        "late_blight",
+        "septoria"
+      ],
+      "confusion_matrix": [
+        [
+          9,
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          0,
+          1,
+          1
+        ],
+        [
+          5,
+          0,
+          5,
+          0
+        ],
+        [
+          6,
+          0,
+          0,
+          5
+        ]
+      ],
+      "correct": 19,
+      "in_prediction_set": 21,
+      "recall_counts": {
+        "early_blight": [
+          9,
+          9
+        ],
+        "healthy": [
+          0,
+          8
+        ],
+        "late_blight": [
+          5,
+          10
+        ],
+        "septoria": [
+          5,
+          11
+        ]
+      }
+    },
+    "combined": {
+      "count": 38,
+      "accuracy": 0.5,
+      "macro_f1": 0.42647058823529416,
+      "nll": 1.8673238286929406,
+      "class_order": [
+        "early_blight",
+        "healthy",
+        "late_blight",
+        "septoria"
+      ],
+      "confusion_matrix": [
+        [
+          9,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          2,
+          1
+        ],
+        [
+          5,
+          0,
+          5,
+          0
+        ],
+        [
+          6,
+          0,
+          0,
+          5
+        ]
+      ],
+      "correct": 19,
+      "in_prediction_set": 22,
+      "recall_counts": {
+        "early_blight": [
+          9,
+          9
+        ],
+        "healthy": [
+          0,
+          8
+        ],
+        "late_blight": [
+          5,
+          10
+        ],
+        "septoria": [
+          5,
+          11
+        ]
+      }
+    },
+    "changed_predictions": [
+      {
+        "id": "18532d233613fabae9453c8f7479ece4fb250eca",
+        "reference": "healthy",
+        "original": "early_blight",
+        "combined": "late_blight"
+      }
+    ]
+  }
+}

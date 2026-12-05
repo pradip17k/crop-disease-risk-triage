@@ -1,16 +1,84 @@
 # Crop Disease Risk Triage
 
-A new college mini project built around the supplied proposal. LeafLens remains reference material in a separate sibling folder; no LeafLens weights or results have been copied into this project.
+A local web app that screens photos from one tomato plant or crop. The bundled MobileNetV3-Small model scores four classes: healthy, early blight, late blight and Septoria leaf spot.
 
 ## Run locally
 
-The verified ML runtime is Python 3.12 in the project virtual environment. Start the working pilot with:
+Start the app from the repository root using the Python 3.12 environment:
 
 ```sh
 .venv/bin/python server.py
 ```
 
-Open http://127.0.0.1:4180. The scanner, project-flow page, evidence page and image preview are available. A small MobileNetV3-Small pilot is now connected for real predictions; it is not a reliable farm diagnostic. The three reference photographs run through actual inference.
+Open [the local scanner](http://127.0.0.1:4180). For a fresh checkout, create the environment with `python3.12 -m venv .venv` and install `ml/requirements.txt` with `.venv/bin/python -m pip install -r ml/requirements.txt`. The model is included. Once dependencies are installed the scanner runs offline, binds to loopback, and keeps uploads in memory.
+
+### Screen a group of photos
+
+Expand **Try 25 field reference photos** to select archived PlantDoc photos or load all 25 in an empty batch. The set contains seven healthy, six early blight, six late blight and six Septoria examples. The eight controlled PlantVillage examples remain available separately. Five are marked training photos. Both groups have photo credits and source labels. Batches containing references are marked as demos in CSV exports. The same field photos are browsable from Field collection and stay outside the fresh-capture totals.
+
+1. Choose **Same plant** or **Same tomato crop**. Select or drop one or more JPEG, PNG or WebP stills. **Take a photo** requests the camera on browsers that support capture. Frame one leaf per photo in even light and tap the leaf to focus.
+2. Check the previews, remove unwanted entries, then press **Analyze**. A byte-for-byte copy is counted once even if renamed. A damaged or unsupported file gets its own failure reason. Progress advances as the browser sends each pending photo to the same loaded local model.
+3. Read the prediction, model score and next step for each usable image. A dim, overexposed, blurry or low-resolution image gets a retake reason before classification. A model score below the provisional threshold gives **Unsure** and requests expert review. A quality rejection has no class or score.
+4. Read the group summary for class counts, retakes, expert reviews, failures and skipped duplicates. A disease among the top or plausible model labels flags the group for review, including when the displayed result is unsure. A group with only healthy predictions still has unconfirmed health. **Download CSV** saves per-photo results, scores on a 0–1 scale, actions, reasons, duplicate counts and the group flag. **Clear batch** starts a separate group.
+
+If the server connection drops, leave the scanner tab open. Once the server is available, press **Resume** to retry the interrupted photo and finish the queue. Completed results stay in the tab. If the model was unavailable when you first opened the page, use **Reconnect**. Reloading or closing the tab clears its photos and results.
+
+The default limit is 25 photos, each up to 5 MiB and 20 megapixels. The minimum side length for inference is 128 pixels. To change the batch capacity or score threshold, set these variables when starting the server. The threshold is a provisional screening setting, with no independently validated operating point.
+
+```sh
+TRIAGE_MAX_BATCH_FILES=12 TRIAGE_MIN_SCORE=0.80 .venv/bin/python server.py
+```
+
+Healthy field leaves are frequently misclassified. In the saved field benchmark, the model missed all 8 healthy leaves. Other crops and diseases outside the four classes are unsupported and can still receive a high score.
+
+## Prepare verified data for retraining
+
+Open the offline desktop reviewer. It uses Python with Tk, Pillow, the versioned 726-candidate manifest and the original photos under `data/`. The full candidate photos need to be restored separately on a fresh clone.
+
+```sh
+.venv/bin/python -m ml.review_candidates
+```
+
+Start with the healthy-labelled photos. Inspect the image and its publisher reference, then confirm the label with evidence, reject the image with a reason, or leave the decision pending. Record documented plant or session IDs within their source. If photos from different sources share a plant or session, give them the same **Shared ID for linked sources**. Save to resume later. The local review history is stored in `outputs/candidate-review.sqlite3`. The reviewer accepts a different manifest as its first argument and supports `--database` and `--root`.
+
+The reviewer opens on pending healthy-labelled photos with natural backgrounds first. To see verified, rejected and pending counts for the whole queue and that priority subset, run `.venv/bin/python -m ml.review_candidates --status`. This reads saved decisions without creating a review log. Export rechecks image bytes and grouping links against the latest committed decisions. If another reviewer saves while the photos are being checked, run export again.
+
+Once label, grouping and prior-overlap checks are approved, export the eligible rows and run the existing six-role splitter:
+
+```sh
+.venv/bin/python -m ml.review_candidates --export outputs/verified.csv
+.venv/bin/python -m ml.make_field_splits outputs/verified.csv outputs/frozen.csv --root data
+```
+
+Review links propagate through pending and rejected photos as well. Only verified photos can enter the export. Linked groups stay together across training, validation, temperature calibration, conformal calibration, policy development and final testing. The final test accepts field-domain groups only. The splitter checks class coverage and the configured quotas before writing a split. The current candidate pool is still under review.
+
+## Evaluate controlled and field predictions
+
+```sh
+.venv/bin/python -m ml.evaluate_domains
+.venv/bin/python -m ml.evaluate_domains path/to/held-out-predictions.csv
+```
+
+The default command reads the saved source-v2 predictions. It prints separate JSON results for controlled and field photos, including support, correct count, recall per class and a confusion matrix with actual labels in rows and predictions in columns. The historical inputs reproduce 45/49 controlled and 19/38 field predictions correct, with healthy recall of 8/8 and 0/8 respectively.
+
+For a future run, supply a CSV of held-out, independently labelled photos with the columns `image_id,domain,true_label,pred_label`. Use the four class codes `early_blight`, `healthy`, `late_blight`, `septoria` and domains `controlled` or `field` (`historical_field` is also recognized). The saved benchmark uses the model’s top class. For an evaluation of thresholded predictions, include `unsure` explicitly as a predicted label. These cases remain in the recall denominator. A class with no examples has null recall. Batch downloads contain observations and need independent reference labels before evaluation.
+
+Run `.venv/bin/python -m ml.check_mirror` with the restored source-v2 validation photos to compare single-view predictions with averaged original and horizontally mirrored logits. The script checks three lighting conditions on the same controlled photos. This exploratory comparison leaves the live model and calibration untouched.
+
+### Provisional orientation check
+
+The scanner runs each usable photo, its horizontal reflection and a 90° rotation through one cached model. A change of top class triggers **Unsure** and expert review. Scores and conformal labels use the original view. A disease in any view flags the batch. Prediction details and CSV show all three labels. Agreement can still be wrong.
+
+Run `.venv/bin/python -m ml.check_orientation` with the original validation and historical field photos to replay this check before camera quality screening. At the default 0.70 threshold, the historical field replay flagged 3 additional errors and 3 additional correct predictions. Eleven errors still cleared both checks. Controlled validation flagged 1 additional correct prediction. Independent validation of the added check is pending.
+
+## Run tests
+
+```sh
+.venv/bin/python -m unittest discover -s tests -v
+node --test tests/test_batch.mjs
+```
+
+The JavaScript tests use Node.js 22 or later. The browser app needs no Node.js service.
 
 ## Actual inference
 
@@ -19,7 +87,7 @@ Install optional dependencies in an isolated environment with `python3 -m venv .
 ## What works now
 
 - Responsive scanner, project-flow explanation and honest research-status page.
-- Image validation/preview, three real reference photographs and downloadable JSON observation reports.
+- Batch previews, duplicate detection, group summaries, CSV export, eight real reference photographs and downloadable per-photo JSON observations.
 - Local inference adapter with model/profile integrity checking, capture heuristics, calibrated probabilities, conformal sets, energy-cutoff support and three-action triage.
 - Pure-Python LAC/APS, temperature fitting from saved logits, ECE/NLL/Brier, prediction-set coverage and risk–coverage metrics.
 - Tests for numeric calculations, triage and cross-partition group leakage.
@@ -75,16 +143,47 @@ The active local bundle is now source-v2; the original pilot is preserved in mod
 
 New controlled test:91.8% accuracy on49 images. On the reused38-image historical field benchmark:50.0% accuracy, but healthy recall remains0/8. This is not independent proof of improvement or farm reliability. Healthy conformal calibration has only1 image. Automatic guidance remains disabled.25 tests pass. The Project flow page distinguishes actual active components from unvalidated/pending work.
 
-## Latest checkpoint — 6 November 2026
+## Data checkpoint — 6 November 2026
 
 44 tests pass locally, including real ONNX inference. Data review has produced726 candidate representatives from834 original downloaded candidates, including222 natural-background candidates and only31 healthy-labelled natural-background candidates. Physical capture independence and source labels still need review; no new splits or retraining have been run. A separate40-image healthy expansion remains quarantined. See PROJECT_STATUS.md for the latest resume point and docs/HANDOFF.md for history.
 
 ## Repository contents
 
-Code, tests, active/archived model bundles, saved training checkpoints, calibration/evaluation records, dataset manifests and review metadata are versioned. The active model’s475 training photographs are included in training_images/ with attribution and a manifest. Other downloaded dataset photographs, user check images, generated contact sheets, runtime caches and the Python environment remain local. The three attributed UI sample photos are included; see web/samples/credits.json. Download provenance and licences are recorded in manifests and docs/FIELD_DATA_PROTOCOL.md. Re-running photo audits requires restoring the referenced source images; a Git checkout alone is not the full training dataset.
+Code, tests, active/archived model bundles, saved training checkpoints, calibration/evaluation records, dataset manifests and review metadata are versioned. The active model’s475 training photographs are included in training_images/ with attribution and a manifest. Other downloaded dataset photographs, user check images, generated contact sheets, runtime caches and the Python environment remain local. The eight attributed UI sample photos are included; see web/samples/credits.json. Download provenance and licences are recorded in manifests and docs/FIELD_DATA_PROTOCOL.md. Re-running photo audits requires restoring the referenced source images; a Git checkout alone is not the full training dataset.
 
 For a fresh checkout, use Python3.12: `python3.12 -m venv .venv`, then `.venv/bin/python -m pip install -r ml/requirements.txt`. The included active model enables local inference. Training requires the additional ml/training-requirements.txt dependencies and restored datasets. Version details from the tested environment are in ml/environment-lock.txt.
 
 ## Browse the training photographs
 
 Open [training_images/](training_images/README.md) for the475 photographs actually used to train source-v2, organized into healthy, early_blight, late_blight and septoria folders. These download with a normal clone.
+
+## Compare backgrounds on one leaf
+
+Open **Compare backgrounds** from the scanner or evidence page. Capture two fresh photos of the same independently verified healthy tomato leaf. Use its natural background first, then slide a plain card behind it while keeping angle, light and distance similar. Supply unique plant, session and leaf IDs and a verification note. The comparison shows the change in healthy score in percentage points and both screening outcomes. One pair cannot establish causation.
+
+Save the original photos separately. The local study log in `outputs/background-study.sqlite3` stores metadata, scores and hashes. Preserve it with the review log when moving computers. The reviewer excludes study-linked capture groups from verified exports, and the field splitter checks file hashes and matching plant/session tags. Use globally unique tags for study captures. These checks cannot identify an untagged related photo or an undocumented test set. Collect independent photos separately for evaluation.
+
+Run `.venv/bin/python -m ml.review_candidates --status` for the healthy collection shortfall. The estimate assumes all eligible pending labels pass and enough independent groups exist. Run `.venv/bin/python -m ml.check_orientation` to reproduce the historical replay shown on the evidence page. The domain evaluator counts both directions of healthy/diseased misclassification and reports unsure cases separately.
+
+### Three-view classifier experiment
+
+The live scanner uses view disagreement as an uncertainty signal. An offline candidate instead averages the three views' logits before choosing a class. Reproduce the paired comparison with `.venv/bin/python -m ml.evaluate_three_views`. It uses the original source temperature and conformal partitions to recalibrate the candidate. The saved [comparison](experiments/source-v2-three-view/comparison.json) includes changed predictions, per-class counts and confusion matrices for both classifiers. Both achieved 45/49 on the exposed controlled test and 19/38 on the historical field cohort. Both missed all eight healthy field leaves. The candidate remains experimental.
+
+### Collect tomato field photos
+
+Open [Field collection](http://127.0.0.1:4180/#collection). Enter the visit date and session ID once. Give each physical plant a stable ID and save one or more original natural-background photos. Selecting the same file twice counts it once. The collection totals show distinct plants and sessions alongside photo count.
+
+Record a reference label, reviewer and supporting observation before revealing any prediction. Choose **Uncertain** if the evidence is insufficient. Keep predictions hidden for potential evaluation plants. Revealing a result marks the entire linked plant/session group as exposed for future verified exports and split checks on this installation.
+
+Photos and observations stay in the local collection database under `outputs/`. To pass a recorded batch to the existing reviewer, create a new snapshot and matching review log:
+
+```sh
+.venv/bin/python -m ml.field_collection --snapshot outputs/captures-v1.csv
+.venv/bin/python -m ml.review_candidates outputs/captures-v1.csv --database outputs/captures-v1.sqlite3
+```
+
+The snapshot includes pending rows so plant/session links survive review. Confirm physical grouping and check prior-image overlap before exporting verified rows. Keep the collection and background-study databases with the review workspace when checking eligibility. First labels remain in the collection database.
+
+The [Research & evidence](http://127.0.0.1:4180/#evidence) page includes the six archived PlantDoc photos labelled healthy whose highest original model score was early blight. Each card shows the original score, a replayed scanner action and the source photo. Rebuild the local gallery with `.venv/bin/python -m ml.build_error_gallery` when the archived photos and matching model are installed.
+
+Field coverage by label shows how many photos have each first-review label and how many separate plant/visit groups still have predictions hidden. A group containing several labels can contribute to several rows. The reveal button shows how many linked photos its action affects. Pending and uncertain reviews have separate counts.

@@ -1,0 +1,84 @@
+{
+  "model_sha256": "477fe388339fe99fc2a493a77961ea1a6b60c145c419d52f66ebdccf3bfe0ff1",
+  "score_threshold": 0.7,
+  "examples": [
+    {
+      "id": "180225bd8b16df5b2dacd336a4791305d7467204",
+      "label": "healthy",
+      "predicted": "early_blight",
+      "confidence": 0.4710565322154165,
+      "sha256": "bc0ec6abdabe070a8e98749360809fc8cca196e21661f93a038d75b45e13b18d",
+      "source_url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/test/Tomato%20leaf/1684.jpg",
+      "screening_result": "unsure",
+      "decision": {
+        "action": "expert",
+        "reason": "The model picked different labels when the photo was mirrored or rotated. Ask an agricultural specialist to verify the leaf."
+      }
+    },
+    {
+      "id": "dd72a3ce039eca08bf6c8a65415cd62dc9fefbf7",
+      "label": "healthy",
+      "predicted": "early_blight",
+      "confidence": 0.6552315393277811,
+      "sha256": "f462b769606f79703c44a2c595f57269924bb41ea335b94cbff099bc5c2525a2",
+      "source_url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/test/Tomato%20leaf/2013-08-20-06.jpg",
+      "screening_result": "unsure",
+      "decision": {
+        "action": "expert",
+        "reason": "The model picked different labels when the photo was mirrored or rotated. Ask an agricultural specialist to verify the leaf."
+      }
+    },
+    {
+      "id": "e02dccae222f07a1dab34ba2f259a6e69d44402a",
+      "label": "healthy",
+      "predicted": "early_blight",
+      "confidence": 0.9779349341450083,
+      "sha256": "e990d6c955434857b52b7904fdcc48893ff0b0cebcbc839db143bc301ec7b191",
+      "source_url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/test/Tomato%20leaf/90e2c0.jpg",
+      "screening_result": "early_blight",
+      "decision": {
+        "action": "expert",
+        "reason": "This prediction has no independently evaluated guidance policy. Expert verification is recommended."
+      }
+    },
+    {
+      "id": "004f5906ed63aa1c23fcbcf25f75b59d5a1550fa",
+      "label": "healthy",
+      "predicted": "early_blight",
+      "confidence": 0.7138743296785925,
+      "sha256": "d119deb0673b049551857318a686c6ecab5c2aa2607fc349ac25424d4ce636c2",
+      "source_url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/test/Tomato%20leaf/IMG_1246.jpg",
+      "screening_result": "early_blight",
+      "decision": {
+        "action": "recapture",
+        "reason": "More than one condition remains plausible. Add a clearer photo of another affected leaf; seek expert review if uncertainty persists."
+      }
+    },
+    {
+      "id": "ac477f907fd32ba0492ce652e4a81616cdd70d2d",
+      "label": "healthy",
+      "predicted": "early_blight",
+      "confidence": 0.9647903312173031,
+      "sha256": "36d4cf67739d3d7b079eed20331535674781886f75abbf7f010999a45b00980f",
+      "source_url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/test/Tomato%20leaf/Tomato59.JPG.jpg",
+      "screening_result": "early_blight",
+      "decision": {
+        "action": "expert",
+        "reason": "This prediction has no independently evaluated guidance policy. Expert verification is recommended."
+      }
+    },
+    {
+      "id": "18532d233613fabae9453c8f7479ece4fb250eca",
+      "label": "healthy",
+      "predicted": "early_blight",
+      "confidence": 0.43990190596999246,
+      "sha256": "66d8d18b9bf9c8d83efd3a0cf09c53fbbd575795a518b57a66bc338c11c07069",
+      "source_url": "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Dataset/5467f6012d78d1c446145d5f582da6096f852ae8/test/Tomato%20leaf/main-qimg-d9c2a93f60568485c989670d9bbf703b.jpg",
+      "screening_result": "unsure",
+      "decision": {
+        "action": "expert",
+        "reason": "The model picked different labels when the photo was mirrored or rotated. Ask an agricultural specialist to verify the leaf."
+      }
+    }
+  ]
+}

@@ -1,8 +1,35 @@
-"""Capture heuristics, not a trained leaf/OOD detector.
-Detect substantial alpha and regular neutral checkerboard borders commonly baked
-into stock cutouts. Does not establish whether an accepted photo is a real leaf.
+"""Check resolution, exposure, edge detail and signs of an edited cutout.
+
+These image-level heuristics measure capture quality. They cannot identify the
+crop or establish whether the photographed subject is a leaf.
 """
-import math
+MIN_SIDE = 128
+
+
+def capture_issue(image):
+    """Give one actionable retake reason using provisional image-quality heuristics."""
+    import numpy as np
+
+    if min(image.size) < MIN_SIDE:
+        return (f'The resolution is too low ({image.width} × {image.height} pixels). '
+                f'Retake the original photo with at least {MIN_SIDE} pixels on each side.')
+    cutout = check_cutout(image)
+    if cutout:
+        return cutout
+    gray = np.asarray(image.convert('L').resize((128, 128)), dtype=float)
+    brightness = gray.mean()
+    if brightness < 35:
+        return 'The photo is too dark. Retake it in brighter, even light.'
+    if brightness > 225:
+        return 'The photo is too bright. Move away from glare and retake it in even light.'
+
+    # Weak local contrast or very little fine edge detail can indicate defocus.
+    detail = (np.abs(np.diff(gray, axis=0)).mean() + np.abs(np.diff(gray, axis=1)).mean()) / 2
+    laplacian = (gray[1:-1, :-2] + gray[1:-1, 2:] + gray[:-2, 1:-1] + gray[2:, 1:-1]
+                 - 4 * gray[1:-1, 1:-1])
+    if detail < 2 or laplacian.std() < 4:
+        return 'The photo appears blurry or lacks clear leaf detail. Hold steady, tap the leaf to focus, and retake it.'
+    return None
 
 def alternating_border(pixels):
     # Neutral, near-flat alternating bands; plain backgrounds must not trigger.

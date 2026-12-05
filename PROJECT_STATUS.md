@@ -175,3 +175,30 @@ Built data/field-development/review-v1/candidates.csv:726 pending representative
 Started local server at http://127.0.0.1:4180 (session60082; check port before future starts). GET /api/status confirms source-v2 connected. Actual POST /api/analyze on early-blight UI reference returned early_blight score0.76837 with recapture recommendation; this is an individual smoke check, not new accuracy evidence.
 
 Executed ml/audit_healthy_expansion.py on all40 added healthy images against1767 existing source/field/reference/user-check/original-batch image paths; no decode failures. Checked exact pixels plus dHash of rotations and an80% center crop. Found1 exact prior match (healthy5_.jpg) and2 within-batch candidate pairs; enlarged visual review confirms both same-leaf pairs (healthy6/7 and healthy8/9). Hashed audit and visual decisions saved in healthy-expansion/. No additional independent healthy count claimed; other related captures and labels remain unresolved. No model update or new split.
+
+
+## Sample based mini project report — 12 November 2026
+
+Prepared a local 28-page DOCX in the workspace Project Report folder using the supplied HKBK/VTU mini-project sample. Includes all eight chapters, architecture, local API specification, actual source-v2 metrics and field confusion matrix, references, and setup/reproducibility appendices. Team names/USNs, guide/coordinator details and signatures remain placeholders; institution/year copied provisionally from the sample await confirmation. All 28 rendered pages visually reviewed and contents numbering checked. Original sample unchanged. Report preparation test run:50 passed. No retraining, new split, changed inference policy or new accuracy claim. Current app needs no external prediction API key. Report stays local and has not been published to GitHub.
+
+## Three-view classifier experiment — 6 December 2026
+
+Compared one fixed equal-weight mean of original, reflected and rotated logits with the frozen source-v2 classifier. Refit candidate temperature and LAC on their original 32- and 25-photo partitions. Historical field top-label accuracy stayed 19/38 and healthy recall 0/8. The only changed field prediction moved from early blight to late blight on a healthy leaf. Controlled top-label accuracy stayed 45/49, with one corrected and one newly incorrect prediction. Saved paired counts and changed image IDs in experiments/source-v2-three-view/comparison.json. No field fitting, new training, deployment or independent field validation. The review ledger still has zero verified candidates. The next model fit needs labelled, grouped field development photos.
+
+## Field collection and historical error gallery — 6 December 2026
+
+The local app now saves original field captures by plant, visit date and session. It locks the first human label and supporting evidence before an optional prediction reveal. A checksum prevents duplicate files from inflating counts. Review snapshots retain pending grouping links. Verified export and split checks exclude groups whose predictions were revealed. The existing candidate ledger and model weights were not modified.
+
+Research & evidence now displays all six historical PlantDoc healthy-to-early-blight errors with attributed photo previews, archived scores and a replayed next step for each. Ran the 77 Python and 6 JavaScript tests and a mobile-width browser check with temporary capture data. Original field accuracy is still 19/38 and healthy recall is 0/8. Next work requires real field observations with independently supported labels and sufficient distinct plants.
+
+### Field coverage by label — 6 December 2026
+
+Field collection now counts labelled photos and unrevealed plant/session groups for each class. It displays pending and uncertain reviews and how many linked photos a reveal affects. The counts use the split pipeline's grouping and exposure logic, including background-study exposure. The live collection is empty. Checked the collection view at mobile width and ran all 78 Python and six JavaScript tests. Field performance still needs independent data and evaluation.
+
+### 25 field reference photos — 6 December 2026
+
+Added 25 distinct, attributed original PlantDoc photos from the historical benchmark to the scanner and collection browser. Dataset labels are seven healthy and six each for early blight, late blight and Septoria. The default batch holds all 25 and still honors a configured limit. A mobile-width Chrome test submitted the complete demo batch to the local model and got 22 expert reviews, three retakes and zero failures. All 78 Python and seven JavaScript tests passed. The photos add demonstration coverage. The candidate reviewer separately lists 31 healthy-labelled natural-background photos pending verification; all 31 files exist locally.
+
+### Healthy field candidate prescreen — 6 December 2026
+
+Inspected all 31 healthy-labelled natural-background candidates without classifier inference. Saved a per-photo visual observation in the local candidate review log and a readable copy in outputs/healthy-field-visual-review.csv. Eight photos have priority questions about discoloration, damage, surface objects or crop identity. A shared provisional grouping link keeps the two PlantDoc photos taken 3 min 58 s apart together during export. Their physical identities remain unresolved. All 31 remain pending independent review. The fresh capture milestone is 0/25. No real new captures, retraining or new accuracy measurement. All 85 automated tests passed. Checked the live empty state and simulated 24- and 25-capture states in Chrome.

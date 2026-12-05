@@ -1,0 +1,37 @@
+{
+  "scope": "Model-only exploratory replay, before camera quality checks. Historical field data reused.",
+  "model_sha256": "477fe388339fe99fc2a493a77961ea1a6b60c145c419d52f66ebdccf3bfe0ff1",
+  "score_threshold": 0.7,
+  "controlled_validation": {
+    "label_healthy_as_disease": 0,
+    "label_disease_as_healthy": 0,
+    "prediction_healthy_as_disease": 0,
+    "prediction_disease_as_healthy": 0,
+    "photos": 38,
+    "top_label_errors": 0,
+    "unsure_score_only": 2,
+    "unsure_with_orientation": 3,
+    "newly_flagged_errors": 0,
+    "newly_flagged_correct": 1,
+    "errors_still_above_threshold_with_agreement": 0,
+    "healthy_count": 6,
+    "healthy_top_label_correct": 6,
+    "healthy_unsure": 0
+  },
+  "historical_field": {
+    "label_healthy_as_disease": 8,
+    "label_disease_as_healthy": 0,
+    "prediction_healthy_as_disease": 4,
+    "prediction_disease_as_healthy": 0,
+    "photos": 38,
+    "top_label_errors": 19,
+    "unsure_score_only": 7,
+    "unsure_with_orientation": 13,
+    "newly_flagged_errors": 3,
+    "newly_flagged_correct": 3,
+    "errors_still_above_threshold_with_agreement": 11,
+    "healthy_count": 8,
+    "healthy_top_label_correct": 0,
+    "healthy_unsure": 4
+  }
+}

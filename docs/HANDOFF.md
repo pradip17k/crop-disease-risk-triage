@@ -160,3 +160,20 @@ Built data/field-development/review-v1/candidates.csv:726 pending representative
 Started local server at http://127.0.0.1:4180 (session60082; check port before future starts). GET /api/status confirms source-v2 connected. Actual POST /api/analyze on early-blight UI reference returned early_blight score0.76837 with recapture recommendation; this is an individual smoke check, not new accuracy evidence.
 
 Executed ml/audit_healthy_expansion.py on all40 added healthy images against1767 existing source/field/reference/user-check/original-batch image paths; no decode failures. Checked exact pixels plus dHash of rotations and an80% center crop. Found1 exact prior match (healthy5_.jpg) and2 within-batch candidate pairs; enlarged visual review confirms both same-leaf pairs (healthy6/7 and healthy8/9). Hashed audit and visual decisions saved in healthy-expansion/. No additional independent healthy count claimed; other related captures and labels remain unresolved. No model update or new split.
+
+
+## Sample based mini project report — 12 November 2026
+
+Prepared a local 28-page DOCX in the workspace Project Report folder using the supplied HKBK/VTU mini-project sample. Includes all eight chapters, architecture, local API specification, actual source-v2 metrics and field confusion matrix, references, and setup/reproducibility appendices. Team names/USNs, guide/coordinator details and signatures remain placeholders; institution/year copied provisionally from the sample await confirmation. All 28 rendered pages visually reviewed and contents numbering checked. Original sample unchanged. Report preparation test run:50 passed. No retraining, new split, changed inference policy or new accuracy claim. Current app needs no external prediction API key. Report stays local and has not been published to GitHub.
+
+6 December 2026: The equal-weight three-view candidate tied the baseline on both exposed cohorts and missed all eight healthy field leaves. See experiments/source-v2-three-view/comparison.json for class-specific changes. Keep source-v2 live and continue verified field data collection.
+
+### 6 December 2026 — field collection and historical errors
+
+Open Field collection to record real tomato captures and independent first observations. Keep potential evaluation plants unrevealed. The README includes snapshot and reviewer commands. Research & evidence displays six archived healthy-to-early-blight errors and a scanner replay on each original. Verified in Chrome at mobile width with a disposable capture database. All 83 automated checks passed. No new field photos were contributed by this implementation and the model has not been retrained.
+
+6 December 2026 — Field collection now shows unrevealed group counts for each first-review label. Use these to plan independent healthy field captures. All 84 automated checks passed. No training run or new evaluation.
+
+6 December 2026 — Open “Try 25 field reference photos” in the scanner to run the historical PlantDoc examples in one batch. Collection also offers a browsable gallery. The 25 examples were already part of the historical benchmark. No new training or validation was performed.
+
+6 December 2026 — The local candidate reviewer now holds 31 Codex visual prescreen notes. Start human review with the eight “inspect first” rows in outputs/healthy-field-visual-review.csv. The possible PlantDoc session pair has a shared provisional grouping key. Field collection tracks the first 25 fresh photos. New physical captures and verified labels are still required before retraining and an independent comparison.
