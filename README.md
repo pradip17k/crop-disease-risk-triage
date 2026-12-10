@@ -2,6 +2,8 @@
 
 A local web app that screens photos from one tomato plant or crop. The bundled MobileNetV3-Small model scores four classes: healthy, early blight, late blight and Septoria leaf spot.
 
+[Final-review project brief and interface screenshots](docs/presentation/README.md)
+
 ## Latest field comparison
 
 The **Research & evidence** page compares the live MobileNetV3-Small scanner with an experimental DINOv2 classifier. On the same historical field photos, healthy recall rose from **0/8 to 3/8**. Both models scored **19/38** overall. DINOv2 called **2/30** diseased leaves healthy, compared with **0/30** for MobileNet. On the controlled test, the models scored **47/49** and **45/49**, respectively. These counts use the original top label before scanner checks. The candidate requires independent field evaluation and calibration before deployment. [Protocol](experiments/dinov2-small-ridge/protocol.md) · [Per-photo comparison](experiments/dinov2-small-ridge/comparison.json)

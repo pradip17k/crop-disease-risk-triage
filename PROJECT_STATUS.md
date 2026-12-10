@@ -244,3 +244,7 @@ Research & evidence and the README now compare the deployed MobileNet scanner wi
 ### 10 December 2026 — optional live DINOv2 comparison
 
 The workbench can now score a selected photo with the frozen DINOv2 encoder and trained readout alongside MobileNet. MobileNet supplies the triage action. Verified the live endpoint against the archived predictions for all 25 demo references and the comparison button in Chrome on Healthy · Field 2. All 97 existing tests passed. Independent field evaluation and candidate calibration remain pending.
+
+### Final-review resources for Gamma
+
+Added a whole-project source brief and five interface screenshots in docs/presentation. Captured the model comparison and evaluation in Chrome against the running local app. This documentation update introduces no new measurements.
