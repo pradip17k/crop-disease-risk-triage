@@ -70,6 +70,44 @@ async function fieldReplay(panel, report) {
   }
 }
 
+async function showCandidate(panel, report) {
+  try {
+    const response = await fetch('/api/evaluation/dinov2');
+    if (!response.ok) throw Error();
+    const run = await response.json();
+    if (run.baseline_sha256 !== report.field.model_sha256 ||
+        run.source_manifest_sha256 == null ||
+        JSON.stringify(run.class_order) !== JSON.stringify(report.field.known.class_order) ||
+        JSON.stringify(run.historical_baseline.confusion_matrix) !== JSON.stringify(report.field.known.confusion_matrix)) return;
+
+    const healthy = run.class_order.indexOf('healthy');
+    function counts(cohort) {
+      const matrix = cohort.confusion_matrix;
+      const support = matrix[healthy].reduce((a, b) => a + b, 0);
+      return [
+        [matrix[healthy][healthy], support],
+        [cohort.diseased_called_healthy, cohort.count - support],
+        [cohort.correct, cohort.count]
+      ];
+    }
+    const live = counts(run.historical_baseline);
+    const candidate = counts(run.historical_field);
+    live.push([report.controlled.after.confusion_matrix.reduce((n, row, i) => n + row[i], 0), report.controlled.after.count]);
+    candidate.push([run.controlled_test.correct, run.controlled_test.count]);
+    const measures = ['Healthy field leaves recognized', 'Diseased field leaves called healthy', 'All field photos correct', 'Controlled test photos correct'];
+    panel.innerHTML = `<h2>Would DINOv2 recognize more healthy leaves?</h2>
+      <p>We tested a classifier fitted on ${run.train_count} training photos. The field comparison uses the original top prediction on the same historical photos.</p>
+      <div class="table-wrap"><table><thead><tr><th scope="col">Measure</th><th scope="col">Live MobileNetV3</th><th scope="col">Experimental DINOv2</th></tr></thead>
+      <tbody>${measures.map((name,i) => `<tr><th scope="row">${name}</th><td>${live[i].join(' / ')}</td><td>${candidate[i].join(' / ')}</td></tr>`).join('')}</tbody></table></div>
+      <p>The candidate needs calibration and evaluation on fresh field photos before deployment.</p>
+      <a href="/api/evaluation/dinov2">View the per-photo results ↗</a>`;
+    panel.hidden = false;
+  } catch {
+    panel.textContent = 'The experimental model comparison is currently unavailable.';
+    panel.hidden = false;
+  }
+}
+
 export async function showEvidence(container) {
   try {
     const response = await fetch('/api/evaluation');
@@ -93,9 +131,10 @@ export async function showEvidence(container) {
     container.innerHTML = `<div class="metric-strip">
       ${scoreCard('Controlled test', controlled, 'controlled')}
       ${scoreCard(report.field.historical_benchmark_reused ? 'Historical field check' : 'Field check', field, 'field-style')}
-      <section class="metric finding"><h2>Healthy field leaves</h2>
+      <section class="metric finding"><h2>Healthy field leaves · live model</h2>
         <p class="metric-value">${healthy[index]} <em>of</em> ${support}</p><p>Correctly recognized as healthy.</p></section>
     </div>
+    <section hidden class="panel body model-comparison"></section>
     <section class="panel recall-panel"><div class="chart-heading"><div><h2>Recall by leaf class</h2>
       <p>Correct original-view predictions for each reference label, before quality and uncertainty checks.</p></div>
       <div class="switch" role="group" aria-label="Photo source">
@@ -115,6 +154,7 @@ export async function showEvidence(container) {
       <p>${esc(report.model)} · ${esc(report.version)}. The study used ${report.training_count} training, ${report.validation_count} validation, ${report.temperature_count} temperature-fitting, ${report.conformal_count} conformal-calibration and ${report.policy_count} policy-development photos.</p>
       <ul>${report.field.limits.map(note => `<li>${esc(note)}</li>`).join('')}</ul>
       <a class="btn" href="/api/evaluation" target="_blank" rel="noopener">Open full evaluation ↗</a></details>`;
+    showCandidate(container.querySelector('.model-comparison'), report);
     errorGallery(container.querySelector('.historical-errors'), report);
     fieldReplay(container.querySelector('.field-replay'), report);
     const chart = container.querySelector('#class-recall');

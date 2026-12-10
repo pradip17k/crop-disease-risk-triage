@@ -120,15 +120,21 @@ def review(data):
     return dict(label=label)
 
 
-def photo(key, *, reveal=False):
+def record_scored_photo(digest):
+    """Keep just the identity of an image whose model scores are being released."""
     with connect() as db:
-        if reveal:
-            if not db.execute('UPDATE captures SET exposed=1 WHERE id=? AND label IS NOT NULL', (key,)).rowcount:
-                raise ValueError('Save an independent reference label or uncertain decision first.')
-        row = db.execute('SELECT photo,mime FROM captures WHERE id=?', (key,)).fetchone()
+        db.execute('CREATE TABLE IF NOT EXISTS scored_photos (sha256 TEXT PRIMARY KEY) WITHOUT ROWID')
+        db.execute('INSERT OR IGNORE INTO scored_photos VALUES (?)', (digest,))
+
+
+def photo(key, *, require_review=False):
+    with connect() as db:
+        row = db.execute('SELECT photo,mime,label FROM captures WHERE id=?', (key,)).fetchone()
         if not row:
             raise ValueError('Unknown capture.')
-        return tuple(row)
+        if require_review and row['label'] is None:
+            raise ValueError('Save an independent reference label or uncertain decision first.')
+        return row['photo'], row['mime']
 
 
 def snapshot(output):

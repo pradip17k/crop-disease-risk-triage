@@ -1,0 +1,450 @@
+{
+  "class_order": [
+    "early_blight",
+    "healthy",
+    "late_blight",
+    "septoria"
+  ],
+  "device": "mps",
+  "validation": {
+    "correct": 37,
+    "count": 38,
+    "confusion_matrix": [
+      [
+        8,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        6,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        8,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        15
+      ]
+    ],
+    "recall": {
+      "early_blight": 1.0,
+      "healthy": 1.0,
+      "late_blight": 0.8888888888888888,
+      "septoria": 1.0
+    },
+    "macro_f1": 0.9705882352941176,
+    "diseased_called_healthy": 0
+  },
+  "train_count": 475,
+  "encoder_sha256": "b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9",
+  "encoder_revision": "7764ea0f912e53c92e82eb78a2a1631e92725fc8",
+  "head_sha256": "b137c4bee5ddcb441abef0527f30b6450436ec75e29c0d31ac260118c25fd034",
+  "source_manifest_sha256": "b713ef8d655335ff8b4bf9d96c318a61d57e5ec22481f0566e1fb99ced120185",
+  "selected_strength": 0.1,
+  "validation_scores": [
+    {
+      "strength": 0.1,
+      "macro_f1": 0.9705882352941176
+    },
+    {
+      "strength": 1.0,
+      "macro_f1": 0.9409722222222222
+    },
+    {
+      "strength": 10.0,
+      "macro_f1": 0.9117647058823529
+    }
+  ],
+  "historical_field": {
+    "correct": 19,
+    "count": 38,
+    "confusion_matrix": [
+      [
+        7,
+        0,
+        0,
+        2
+      ],
+      [
+        2,
+        3,
+        2,
+        1
+      ],
+      [
+        3,
+        1,
+        4,
+        2
+      ],
+      [
+        5,
+        1,
+        0,
+        5
+      ]
+    ],
+    "recall": {
+      "early_blight": 0.7777777777777778,
+      "healthy": 0.375,
+      "late_blight": 0.4,
+      "septoria": 0.45454545454545453
+    },
+    "macro_f1": 0.49404761904761907,
+    "diseased_called_healthy": 2
+  },
+  "historical_baseline": {
+    "correct": 19,
+    "count": 38,
+    "confusion_matrix": [
+      [
+        9,
+        0,
+        0,
+        0
+      ],
+      [
+        6,
+        0,
+        1,
+        1
+      ],
+      [
+        5,
+        0,
+        5,
+        0
+      ],
+      [
+        6,
+        0,
+        0,
+        5
+      ]
+    ],
+    "recall": {
+      "early_blight": 1.0,
+      "healthy": 0.0,
+      "late_blight": 0.5,
+      "septoria": 0.45454545454545453
+    },
+    "macro_f1": 0.43188025210084036,
+    "diseased_called_healthy": 0
+  },
+  "controlled_test": {
+    "correct": 47,
+    "count": 49,
+    "confusion_matrix": [
+      [
+        7,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        8,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        11,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        21
+      ]
+    ],
+    "recall": {
+      "early_blight": 0.875,
+      "healthy": 1.0,
+      "late_blight": 0.9166666666666666,
+      "septoria": 1.0
+    },
+    "macro_f1": 0.9479166666666666,
+    "diseased_called_healthy": 0
+  },
+  "field_predictions": [
+    {
+      "id": "36e06bf32954affb3a63b6329b33ea6d9e85467e",
+      "sha256": "7d9c5c6947554d5fc6e98df5fbc1beb6363255128bd56446960e29a73242c02e",
+      "reference": "early_blight",
+      "baseline": "early_blight",
+      "candidate": "early_blight"
+    },
+    {
+      "id": "9fad53252faf5a34a721f95bda9fb55b553d2883",
+      "sha256": "98d52f733e1e23c5f5059f3ce57c762a1e0fc26028abf8750105d0250c29f670",
+      "reference": "early_blight",
+      "baseline": "early_blight",
+      "candidate": "early_blight"
+    },
+    {
+      "id": "bb05e5238a47c9a09ee171fd16ef17b862f079ee",
+      "sha256": "236d96cdae7b29039c3d93147f447394c78a077fec42ce5aadbd0506a0aca0cb",
+      "reference": "early_blight",
+      "baseline": "early_blight",
+      "candidate": "septoria"
+    },
+    {
+      "id": "a9f42c425793526f690b60cfc0af58c0330090e0",
+      "sha256": "7885910ac8d584a706d6448390c24f77e4e36ada4a75ae58b354a5642d0448b4",
+      "reference": "early_blight",
+      "baseline": "early_blight",
+      "candidate": "early_blight"
+    },
+    {
+      "id": "6e40776e2e474e22ef6b86a3c6afee6b5ed38711",
+      "sha256": "55570c32bf51ea713ee2dc293078ce3008986ad281a8cce626fbb264e0b44679",
+      "reference": "early_blight",
+      "baseline": "early_blight",
+      "candidate": "early_blight"
+    },
+    {
+      "id": "a1014b817b176fcc7ae90cf5981ca3f65da76659",
+      "sha256": "375244fd47978c73c1c7da2afb50df359e8b496cb20500f09ed02fa984e3ad62",
+      "reference": "early_blight",
+      "baseline": "early_blight",
+      "candidate": "early_blight"
+    },
+    {
+      "id": "002549d1bcf81f34d9c28617ac4968d7c25d23ad",
+      "sha256": "9650bd867d436b35710a6c8e5142baf3744910eee250372efe547f23d514980a",
+      "reference": "early_blight",
+      "baseline": "early_blight",
+      "candidate": "early_blight"
+    },
+    {
+      "id": "67bdf47c405d8f02e47a2de1216b845cee4110d7",
+      "sha256": "33051105a7999fd6346911a9de67485f5678af4af738076308b1edafada1bfe7",
+      "reference": "early_blight",
+      "baseline": "early_blight",
+      "candidate": "septoria"
+    },
+    {
+      "id": "cd683f6ade6e2e39562c6e569c3c94dafc7be20e",
+      "sha256": "7571d72639461cc8de512dd2087c63cc1877322ae1954f7b4521756789c362c9",
+      "reference": "early_blight",
+      "baseline": "early_blight",
+      "candidate": "early_blight"
+    },
+    {
+      "id": "c0162f3af8fe649e03de33aadf5e51ad9cf4c3c0",
+      "sha256": "c7e82b8ce320acec30c35a89e73490618e425c76d3c80d2d88a3053d39e9709e",
+      "reference": "septoria",
+      "baseline": "septoria",
+      "candidate": "septoria"
+    },
+    {
+      "id": "9b2e897c15edd6b46e771cb5ce36f8aa1f275f12",
+      "sha256": "a8844aed418d61e8db0e2ef68c9da1ede9c0e3800e0756b6fbf02e0247ad1b7c",
+      "reference": "septoria",
+      "baseline": "septoria",
+      "candidate": "early_blight"
+    },
+    {
+      "id": "f895ada2103d7c46d1bd71ebe81c1a7b41759d9f",
+      "sha256": "b3404b141d9bda7cea19fa8dff6cef38da2a6e3f0a38fb6778713118578c13fc",
+      "reference": "septoria",
+      "baseline": "septoria",
+      "candidate": "septoria"
+    },
+    {
+      "id": "ce31e14fd5d5ec4b15803c5b39789e67d5ca252a",
+      "sha256": "9dbcc935858b4fcc4b4f6c895c48045735b1f577959e995f2941bf761e42390a",
+      "reference": "septoria",
+      "baseline": "septoria",
+      "candidate": "early_blight"
+    },
+    {
+      "id": "e98245bbb0becbb6a0ac34dc58478a1acccf985b",
+      "sha256": "5fc6710f54773260cd3d3f1444e1a3aa29a9b55c64065ab8eb12851bd4b9b9c5",
+      "reference": "septoria",
+      "baseline": "early_blight",
+      "candidate": "septoria"
+    },
+    {
+      "id": "9d6ed52067cad095092d08d28d380c047583a524",
+      "sha256": "519210b5c98e67f1ec0a0705b12ed0b28625e2e514b472c86d8d3d1ba7256365",
+      "reference": "septoria",
+      "baseline": "early_blight",
+      "candidate": "early_blight"
+    },
+    {
+      "id": "5b3246319b4b4728649d2445f202b9da52e3fd41",
+      "sha256": "2d87a16ce8325e687e246afc29a9b6468cddc7841d113ac7d4948b0fefee6197",
+      "reference": "septoria",
+      "baseline": "early_blight",
+      "candidate": "septoria"
+    },
+    {
+      "id": "64f8069093f27b79cdc738a12d5529709b9c9b4a",
+      "sha256": "c80add2c370abf75ee50396e7dec72b686732c7474df5bbba02343ae504751c9",
+      "reference": "septoria",
+      "baseline": "early_blight",
+      "candidate": "healthy"
+    },
+    {
+      "id": "ea977e064ffbe82fa9cfb013d5f78a1ce173bacd",
+      "sha256": "2005cb2706dc299ac16e5be8b42e705da41d4aae2d6fe17f24e87466a6a856fa",
+      "reference": "septoria",
+      "baseline": "early_blight",
+      "candidate": "early_blight"
+    },
+    {
+      "id": "c7a35ed2180c3caa49af1bc00f9a3a773bc82201",
+      "sha256": "93c989d8551209bf34d4002ee9fae48ddbf6ab66fc3c27466c0473bcc7c0a2b7",
+      "reference": "septoria",
+      "baseline": "early_blight",
+      "candidate": "septoria"
+    },
+    {
+      "id": "43c578d73fad73a8e460fc2b856a7e89438e8914",
+      "sha256": "3398df03c7b73de34b61da8df99de69a7f2448b800356be6809fa9edddc6abce",
+      "reference": "septoria",
+      "baseline": "septoria",
+      "candidate": "early_blight"
+    },
+    {
+      "id": "cddbd47c18af0b4671578f4b4972e3a56c60d717",
+      "sha256": "fd87cea75ee543ab40c76fb94cbc40e42d1c848e5f5dd7756e56f44d0367c734",
+      "reference": "late_blight",
+      "baseline": "late_blight",
+      "candidate": "late_blight"
+    },
+    {
+      "id": "f0594915b9a7dbca41c8603a6f41f0ce673a1f8c",
+      "sha256": "1a33cccc63bbb630a1c07cc04a1caa2ee0bbfb8f855529328076b3e725950afc",
+      "reference": "late_blight",
+      "baseline": "late_blight",
+      "candidate": "late_blight"
+    },
+    {
+      "id": "8096cd5990b9df32c3f067d35e825ed435acd50a",
+      "sha256": "d306bef21e5a4d9ddd57401a7b047a74a260f92096f443c786986cebf0402159",
+      "reference": "late_blight",
+      "baseline": "late_blight",
+      "candidate": "late_blight"
+    },
+    {
+      "id": "bc05bf895bf7b74270004f8e095fdde22b38434c",
+      "sha256": "26eb8199defc993cacb48533b22628d8eb5cfd092b5dbc10b8d9db509aad848a",
+      "reference": "late_blight",
+      "baseline": "early_blight",
+      "candidate": "early_blight"
+    },
+    {
+      "id": "ed49ac6301d69db27f6a7f0e300e54b997071fcd",
+      "sha256": "1146802ff74c97a511dedcb6bf204d3029e13734bb2d0fcc9a44bce50d2311f2",
+      "reference": "late_blight",
+      "baseline": "early_blight",
+      "candidate": "early_blight"
+    },
+    {
+      "id": "2e3626afbdc9dc6702908a26ed9d9ffa0518e4fb",
+      "sha256": "f77f5a7245b8a2ff0e3640693e679ac52b036ab639bbfef405d7de4ed4768536",
+      "reference": "late_blight",
+      "baseline": "early_blight",
+      "candidate": "septoria"
+    },
+    {
+      "id": "5f6e6cab954b139153489dc7844ce4cd0e717455",
+      "sha256": "69526a0f4413d8f8e786650a8264e460496e41e0a794747b8358c7d4074dfee6",
+      "reference": "late_blight",
+      "baseline": "early_blight",
+      "candidate": "early_blight"
+    },
+    {
+      "id": "f7accdfc7eb594fc9ecee77e4383e1b0a50d90f6",
+      "sha256": "0024d2b0e3bd578375ffb676d5c5a20c3f6d82d335f8758a215a539ac3a27ff6",
+      "reference": "late_blight",
+      "baseline": "late_blight",
+      "candidate": "healthy"
+    },
+    {
+      "id": "7777c066549b895376f45f9ba14e4aa1bf8ba49e",
+      "sha256": "85f650d777a583a5a3f528fa7c356d8b673bc8c76f635cbf9dfdae773ea446a8",
+      "reference": "late_blight",
+      "baseline": "early_blight",
+      "candidate": "septoria"
+    },
+    {
+      "id": "d3a60e43f76817969bf51a80723155584a86f98b",
+      "sha256": "3d2fdce4dd866c8db1a76996e0115dec623b25cfa90a98e8259d6fabc038b3d2",
+      "reference": "late_blight",
+      "baseline": "late_blight",
+      "candidate": "late_blight"
+    },
+    {
+      "id": "180225bd8b16df5b2dacd336a4791305d7467204",
+      "sha256": "bc0ec6abdabe070a8e98749360809fc8cca196e21661f93a038d75b45e13b18d",
+      "reference": "healthy",
+      "baseline": "early_blight",
+      "candidate": "healthy"
+    },
+    {
+      "id": "dd72a3ce039eca08bf6c8a65415cd62dc9fefbf7",
+      "sha256": "f462b769606f79703c44a2c595f57269924bb41ea335b94cbff099bc5c2525a2",
+      "reference": "healthy",
+      "baseline": "early_blight",
+      "candidate": "early_blight"
+    },
+    {
+      "id": "e02dccae222f07a1dab34ba2f259a6e69d44402a",
+      "sha256": "e990d6c955434857b52b7904fdcc48893ff0b0cebcbc839db143bc301ec7b191",
+      "reference": "healthy",
+      "baseline": "early_blight",
+      "candidate": "early_blight"
+    },
+    {
+      "id": "15395f4fc58e2aad9767dfa0128f127f42b639df",
+      "sha256": "66e581feb1714e0cfd3e2afdc8f90dcf0394b897886233aa515b7dea1390da1a",
+      "reference": "healthy",
+      "baseline": "late_blight",
+      "candidate": "healthy"
+    },
+    {
+      "id": "004f5906ed63aa1c23fcbcf25f75b59d5a1550fa",
+      "sha256": "d119deb0673b049551857318a686c6ecab5c2aa2607fc349ac25424d4ce636c2",
+      "reference": "healthy",
+      "baseline": "early_blight",
+      "candidate": "late_blight"
+    },
+    {
+      "id": "ac477f907fd32ba0492ce652e4a81616cdd70d2d",
+      "sha256": "36d4cf67739d3d7b079eed20331535674781886f75abbf7f010999a45b00980f",
+      "reference": "healthy",
+      "baseline": "early_blight",
+      "candidate": "late_blight"
+    },
+    {
+      "id": "19e46b41af1216702fe8fd696b11a3832fe67fd7",
+      "sha256": "9cffe92d5f898fa2bb96e78f63ef46059b710a0f2d97054f1e534a5619778b13",
+      "reference": "healthy",
+      "baseline": "septoria",
+      "candidate": "healthy"
+    },
+    {
+      "id": "18532d233613fabae9453c8f7479ece4fb250eca",
+      "sha256": "66d8d18b9bf9c8d83efd3a0cf09c53fbbd575795a518b57a66bc338c11c07069",
+      "reference": "healthy",
+      "baseline": "early_blight",
+      "candidate": "septoria"
+    }
+  ],
+  "baseline_sha256": "477fe388339fe99fc2a493a77961ea1a6b60c145c419d52f66ebdccf3bfe0ff1"
+}

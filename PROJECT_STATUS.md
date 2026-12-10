@@ -202,3 +202,41 @@ Added 25 distinct, attributed original PlantDoc photos from the historical bench
 ### Healthy field candidate prescreen — 6 December 2026
 
 Inspected all 31 healthy-labelled natural-background candidates without classifier inference. Saved a per-photo visual observation in the local candidate review log and a readable copy in outputs/healthy-field-visual-review.csv. Eight photos have priority questions about discoloration, damage, surface objects or crop identity. A shared provisional grouping link keeps the two PlantDoc photos taken 3 min 58 s apart together during export. Their physical identities remain unresolved. All 31 remain pending independent review. The fresh capture milestone is 0/25. No real new captures, retraining or new accuracy measurement. All 85 automated tests passed. Checked the live empty state and simulated 24- and 25-capture states in Chrome.
+
+### Frozen-feature centroid experiment — 6 December 2026
+
+Fitted four cosine class averages from the existing 475 source training photos after auditing the manifest. The fixed feature extractor and centroid readout export to a separate local ONNX file. No historical field or unverified candidate labels were used for fitting. The candidate got 32/38 on controlled validation, 42/49 on controlled test, and 20/38 on the reused historical field cohort, versus 38/38, 45/49 and 19/38 for source-v2. Field healthy recall changed from 0/8 to 1/8. Changes are descriptive; they do not establish improved performance on fresh plants. Candidate scores have no temperature or conformal calibration. Source-v2 stays live. Reopened the exported model and reproduced the historical confusion matrix. All 79 Python and seven JavaScript tests passed. Paired results are in experiments/source-v2-centroids/comparison.json. Next comparison requires independently labelled field groups.
+
+### Scanner processing speed — 6 December 2026
+
+Measured the local CPU scanner on an Apple M5 Pro. Batching three orientations into one call was slower and was discarded. Kept separate views, set Apple Silicon to up to four inference threads, and removed full-resolution RGB/alpha copies for opaque RGB photos. Other platforms retain a two-thread cap and the thread count can be overridden. Eight interleaved warm comparisons across the 25 original field reference files reduced median server-side processing from 732.93 to 608.96 ms per batch (16.9%). Includes base64 decoding, image preparation, quality checks and inference; excludes browser and network time. On 49 controlled and 57 historical field files, all labels, decisions and rejection reasons matched. All 104 scored inputs had identical reported class probabilities. One file required a retake before scoring, and one exceeded the input size limit. Passed 81 Python and seven JavaScript tests and a live HTTP inference check. No model retraining or accuracy change. Independent field validation remains pending.
+
+### Field evaluation exposure checks — 6 December 2026
+
+The main scanner now commits a local SHA-256 fingerprint before returning a scored prediction. Field collection reveal uses the same record after a first review. Quality-only results and inference failures do not expose a new group. The existing exposure checks now find exact matches scanned before or after collection and exclude linked plants/sessions when exporting verified photos or rechecking splits. Older collection reveal flags remain recognized. Returning to Field collection refreshes the group warning while preserving a draft on the selected photo. Prior main-scanner uploads cannot be reconstructed. Edited copies and undocumented group relationships still require review.
+
+Ran all 86 Python and seven JavaScript tests. An isolated mobile-width Chrome session uploaded a fixture, scanned it, returned to the collection and confirmed both the exposure warning and retained review text. The production server was restarted and reports the source-v2 model connected. No real field photos were added and no new field accuracy was measured.
+
+### 7 December 2026 — field evidence beside scanner results
+
+Each scored result and its exports now show archived field counts for the original top class when the model fingerprint, version and class order match. Uncertain multi-label results request another photo without assuming disease. The live API replay of Healthy · Field 1 produced an early-blight score of 0.7139 and a retake action. Of 26 historical early-blight calls, 9 matched and 6 had healthy reference labels. All 87 Python and 8 JavaScript tests passed. Source-v2 has not been retrained. Independent healthy field captures and label review remain the next accuracy milestone.
+
+### 8 December 2026 — interactive scanner redesign
+
+The scanner opens with four browsable PlantDoc specimens that can be added to the real batch. A field-library shortcut opens the full gallery. Batch counts, a results shortcut and ordered score bars support classroom demos. Checked the add, analyze, results and gallery flow in Chrome at 1360px and 390px widths with real local inference. Passed 87 Python and 8 JavaScript tests. This UI change adds no new model validation. Independent field collection and review remain pending.
+
+### 8 December 2026 — scanner workbench
+
+Replaced the scanner cover with a dark, three-pane workbench. The 25 field references can be filtered, inspected and individually scored alongside the source photograph. A selected scan preserves other pending batch entries. Verified the filter, enlargement, real inference, score display and horizontal fit in Chrome at 1360px and 390px. All 87 Python and 9 JavaScript tests passed. The deployed model and evaluation remain source-v2. Next accuracy milestone is independent field capture and review.
+
+### 8 December 2026 — uploaded leaves in the workbench
+
+Uploads now open in the batch viewer. Compare a selected photo with any of 25 labelled reference photos, or scan it independently. Duplicate uploads reuse the existing batch entry. Tested the upload, reference comparison, selected inference, remaining batch inference and clear actions at desktop and phone widths using two archived fixtures. All 87 Python and 10 JavaScript tests passed. No retraining or new field evaluation. Independent field capture remains pending.
+
+### 10 December 2026 — frozen DINOv2 field comparison
+
+Fitted a class-balanced linear probe on 475 source training photos using frozen DINOv2 ViT-S/14 features. Chose regularization on controlled validation (37/38) before evaluating the historical field cohort. Healthy field recall rose from 0/8 to 3/8. Overall both models got 19/38. Two diseased leaves were called healthy by the candidate (one late blight and one Septoria), versus zero with source-v2. Controlled test rose from 45/49 to 47/49. Reconstructed both field matrices from the 38 saved predictions, checked archive IDs and hashes, and verified all 97 project tests. Candidate readout, protocol and evidence are in experiments/dinov2-small-ridge. Keep source-v2 deployed pending independent field validation and calibration.
+
+### 10 December 2026 — candidate comparison in the app
+
+Research & evidence and the README now compare the deployed MobileNet scanner with the experimental DINOv2 probe. The app reads the saved comparison and checks its baseline fingerprint, class order and historical matrix against the evaluation. Verified the four comparison rows in Chrome at the local evidence URL. Passed 87 Python and 10 JavaScript tests. Independent field evaluation and candidate calibration are pending.

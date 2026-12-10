@@ -1,7 +1,7 @@
 """Local-only app server. Optional trained ONNX bundle enables actual inference."""
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
-import base64, binascii, hashlib, io, json, math, mimetypes, os
+import base64, binascii, hashlib, io, json, math, mimetypes, os, platform
 from functools import lru_cache
 from threading import Lock
 from urllib.parse import unquote, urlsplit
@@ -32,10 +32,54 @@ def scanner_settings(environ):
     return dict(max_batch_files=batch_limit, score_threshold=min_score, max_file_bytes=MAX_FILE_BYTES)
 
 
+def inference_threads(environ):
+    override = environ.get('TRIAGE_INFERENCE_THREADS')
+    if override is not None:
+        try:
+            threads = int(override)
+        except ValueError:
+            raise ValueError('TRIAGE_INFERENCE_THREADS must be a positive integer.') from None
+        if threads < 1:
+            raise ValueError('TRIAGE_INFERENCE_THREADS must be a positive integer.')
+        return threads
+    available = getattr(os, 'process_cpu_count', os.cpu_count)() or 1
+    apple_silicon = platform.system() == 'Darwin' and platform.machine() == 'arm64'
+    return min(4 if apple_silicon else 2, available)
+
+
 SETTINGS = scanner_settings(os.environ)
+INFERENCE_THREADS = inference_threads(os.environ)
 
 class ModelUnavailable(RuntimeError):
     """A valid upload can be resubmitted after the local model is available."""
+
+
+def field_history(bundle, profile):
+    """Summarize the matching evaluation once when loading a model bundle."""
+    try:
+        report = json.loads((bundle/'evaluation.json').read_text())
+        field = report['field']
+        if (report['available'] is not True or report['version'] != profile['version']
+                or field['historical_benchmark_reused'] is not True
+                or field['model_sha256'] != profile['model_sha256']):
+            return {}
+        known = field['known']
+        labels = known['class_order']
+        matrix = known['confusion_matrix']
+        if (labels != profile['classes'] or len(matrix) != len(labels)
+                or any(len(row) != len(labels) for row in matrix)
+                or any(type(n) is not int or n < 0 for row in matrix for n in row)
+                or sum(map(sum, matrix)) != known['count'] or known['count'] <= 0):
+            return {}
+        healthy = matrix[labels.index('healthy')]
+        return {
+            label: dict(cohort_size=known['count'], predicted=sum(row[i] for row in matrix),
+                        matched=matrix[i][i], healthy_reference=healthy[i],
+                        reference_total=sum(matrix[i]))
+            for i, label in enumerate(labels)
+        }
+    except (OSError, ValueError, TypeError, KeyError):
+        return {}
 
 
 @lru_cache(maxsize=1)
@@ -53,10 +97,11 @@ def load_runtime(bundle, model_stamp, profile_stamp):
     if not classes or len(classes)!=len(set(classes)) or not set(classes)<={'healthy','early_blight','late_blight','septoria'}:
         raise ValueError('Invalid tomato class mapping')
     prediction_set(probabilities([0]*len(classes),profile['temperature']),classes,profile)
-    options=ort.SessionOptions();options.intra_op_num_threads=2
+    options=ort.SessionOptions();options.intra_op_num_threads=INFERENCE_THREADS
     session=ort.InferenceSession(raw,sess_options=options,providers=['CPUExecutionProvider'])
     if session.get_inputs()[0].name!='images' or session.get_outputs()[0].shape[-1]!=len(classes):
         raise ValueError('Model tensor contract does not match class profile')
+    profile['field_history'] = field_history(bundle, profile)
     return profile,session
 
 def runtime():
@@ -81,12 +126,13 @@ def bundle_status():
 def model_input(image):
     import numpy as np
     from PIL import Image
-    resized = image.convert('RGB').resize((224, 224), Image.Resampling.BILINEAR)
+    rgb = image if image.mode == 'RGB' else image.convert('RGB')
+    resized = rgb.resize((224, 224), Image.Resampling.BILINEAR)
     pixels = np.asarray(resized, dtype=np.float32) / 255
     return ((pixels - [.485,.456,.406])/[.229,.224,.225]).transpose(2,0,1)[None].astype(np.float32)
 
 
-def infer(data, *, bundle=None):
+def infer(data, *, bundle=None, record_exposure=False):
     try:
         import numpy as np
         from PIL import Image, ImageOps, UnidentifiedImageError
@@ -119,9 +165,16 @@ def infer(data, *, bundle=None):
         return dict(mode='quality', model=profile['model_name'], quality_ok=False,
                     decision=dict(action='recapture', reason=issue))
     try:
-        return predict(profile, session, x)
+        result = predict(profile, session, x)
     except Exception as error:
         raise ModelUnavailable('The local model could not finish this prediction. Check the model, then resume the batch.') from error
+
+    history = profile.get('field_history', {}).get(result['label'])
+    if history is not None:
+        result['historical_field'] = history
+    if record_exposure:
+        field_collection.record_scored_photo(hashlib.sha256(raw).hexdigest())
+    return result
 
 
 def score_view(profile, session, x):
@@ -216,6 +269,13 @@ class Handler(BaseHTTPRequestHandler):
             return
         if route == '/api/status':
             self.send_json(bundle_status());return
+        if route == '/api/evaluation/dinov2':
+            comparison = ROOT / 'experiments/dinov2-small-ridge/comparison.json'
+            try:
+                self.send_json(json.loads(comparison.read_text()))
+            except (OSError, ValueError):
+                self.send_json(dict(available=False), 503)
+            return
         if route == '/api/evaluation':
             report=BUNDLE/'evaluation.json'
             self.send_json(json.loads(report.read_text()) if report.exists() else dict(available=False));return
@@ -242,10 +302,10 @@ class Handler(BaseHTTPRequestHandler):
             if self.path in collection:
                 result = collection[self.path](data)
             elif reveal:
-                raw, _ = field_collection.photo(field_collection.field(data, 'id'), reveal=True)
-                result = infer({'image':base64.b64encode(raw).decode()})
+                raw, _ = field_collection.photo(field_collection.field(data, 'id'), require_review=True)
+                result = infer({'image':base64.b64encode(raw).decode()}, record_exposure=True)
             else:
-                result = compare_backgrounds(data) if paired else infer(data)
+                result = compare_backgrounds(data) if paired else infer(data, record_exposure=True)
             status = 200
         except ValueError as error:
             result, status = dict(error=str(error), retryable=False), 400

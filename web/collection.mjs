@@ -46,13 +46,12 @@ function build() {
     <section class="panel body section"><h2>Review collected photos</h2>
       <p id="counts" aria-live="polite"></p><label id="choose-wrap" hidden>Choose a photo<select id="choose"></select></label>
       <div id="selected" hidden><img id="capture-preview" alt="Selected tomato field capture">
-      <form id="review-form"><fieldset><label>Reference label<select name="label" required><option value="">Choose your observation</option></select></label>
+      <p id="reveal-impact"></p><form id="review-form"><fieldset><label>Reference label<select name="label" required><option value="">Choose your observation</option></select></label>
       <label>Reviewed by<input name="reviewer" maxlength="100" required></label>
       <label>Evidence for your decision<textarea name="evidence" maxlength="1000" required></textarea></label>
       <p>Choose Uncertain if the photo cannot support a label. Saving locks this first observation.</p>
       <button class="btn" type="submit">Save first review</button></fieldset></form>
       <div id="recorded" hidden><p id="reference"></p>
-      <p id="reveal-impact"></p>
       <button id="reveal" class="btn" type="button">Reveal model prediction</button></div></div>
       <p id="review-note" role="status"></p>
     </section>`;
@@ -66,8 +65,8 @@ function build() {
   let photos = [];
   function impact(photo) {
     el('reveal-impact').textContent = photo.group_exposed
-      ? 'This group is already excluded from future frozen splits.'
-      : 'Revealing this prediction excludes this group from future frozen splits (' + photo.group_photos + (photo.group_photos === 1 ? ' photo).' : ' linked photos).');
+      ? 'A prediction has been exposed in this group. Its linked photos are excluded from future frozen splits.'
+      : 'Getting a prediction in the scanner or here excludes this group from future frozen splits (' + photo.group_photos + (photo.group_photos === 1 ? ' photo).' : ' linked photos).');
   }
   async function updateCoverage() {
     const data = await api('');
@@ -91,7 +90,7 @@ function build() {
       ' already exposed · ' + c.pending + ' photos awaiting review · ' + c.uncertain + ' labelled uncertain';
     return data;
   }
-  function show() {
+  function show(preserveDraft = false) {
     const photo = photos.find(p => p.id === select.value);
     el('selected').hidden = !photo;
     el('review-note').textContent = '';
@@ -99,12 +98,14 @@ function build() {
     impact(photo);
     el('capture-preview').src = '/api/collection/photo/' + photo.id;
     review.hidden = Boolean(photo.label);
-    review.elements.label.value = '';
-    review.elements.evidence.value = '';
+    if (!preserveDraft) {
+      review.elements.label.value = '';
+      review.elements.evidence.value = '';
+    }
     el('recorded').hidden = !photo.label;
     el('reference').textContent = 'Saved reference label · ' + (labels[photo.label] || '');
   }
-  async function refresh(preferred) {
+  async function refresh(preferred, preserveDraft = false) {
     const data = await updateCoverage();
     const keep = preferred || select.value;
     select.replaceChildren(...photos.map(p => new Option(
@@ -112,9 +113,9 @@ function build() {
     if (photos.some(p => p.id === keep)) select.value = keep;
     el('counts').textContent = photos.length + ' photos from ' + data.plants + ' distinct plants across ' + data.sessions + ' sessions.';
     el('choose-wrap').hidden = !photos.length;
-    show();
+    show(preserveDraft && keep === select.value);
   }
-  select.onchange = show;
+  select.onchange = () => show();
   capture.onsubmit = async event => {
     event.preventDefault();
     const f = capture.elements;
@@ -169,7 +170,7 @@ function build() {
       el('review-note').textContent = prediction + ' ' + result.decision.reason;
     } catch (error) { if (id === select.value) el('review-note').textContent = error.message; }
     finally {
-      // A reveal can mark the group exposed even if inference is interrupted.
+      // A response can be lost after the server commits the exposure.
       try {
         await updateCoverage();
         const current = photos.find(photo => photo.id === select.value);
@@ -178,11 +179,11 @@ function build() {
       el('reveal').disabled = false;
     }
   };
-  refresh().catch(error => { el('counts').textContent = error.message; });
-  return root;
+  return {root, refresh: () => refresh(null, true).catch(error => { el('counts').textContent = error.message; })};
 }
 
 export function collection() {
   page ||= build();
-  document.querySelector('#app').replaceChildren(page);
+  document.querySelector('#app').replaceChildren(page.root);
+  page.refresh();
 }

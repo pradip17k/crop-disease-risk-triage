@@ -1,4 +1,4 @@
-"""Keep exposed background-study photos and their capture groups out of frozen splits."""
+"""Exclude photos exposed by local screening or background studies, including linked groups."""
 import json
 import sqlite3
 from contextlib import closing
@@ -29,6 +29,10 @@ def exposed_groups(rows, groups):
         # Resolve all live collection links, including photos added after a snapshot.
         from ml.make_field_splits import capture_groups
         with closing(sqlite3.connect(DATABASE.as_uri() + '?mode=ro', uri=True)) as db:
+            db.execute('BEGIN')
+            # Older installations have only the per-capture exposed flag.
+            if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='scored_photos'").fetchone():
+                hashes.update(digest for (digest,) in db.execute('SELECT sha256 FROM scored_photos'))
             db.row_factory = sqlite3.Row
             captures = [dict(row, source='local-field') for row in db.execute(
                 'SELECT id,id AS sha256,plant_id,session_id,exposed FROM captures')]

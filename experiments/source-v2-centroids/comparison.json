@@ -1,0 +1,307 @@
+{
+  "method": "Mean unit feature per class, then normalize each mean. Rank by cosine similarity.",
+  "class_order": [
+    "early_blight",
+    "healthy",
+    "late_blight",
+    "septoria"
+  ],
+  "baseline_sha256": "477fe388339fe99fc2a493a77961ea1a6b60c145c419d52f66ebdccf3bfe0ff1",
+  "source_manifest_sha256": "b713ef8d655335ff8b4bf9d96c318a61d57e5ec22481f0566e1fb99ced120185",
+  "train_counts": {
+    "healthy": 76,
+    "early_blight": 145,
+    "late_blight": 127,
+    "septoria": 127
+  },
+  "scope": "Offline original-view top labels before scanner checks.",
+  "controlled_validation": {
+    "baseline": {
+      "count": 38,
+      "correct": 38,
+      "confusion_matrix": [
+        [
+          8,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          6,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          9,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          15
+        ]
+      ],
+      "macro_f1": 1.0
+    },
+    "candidate": {
+      "count": 38,
+      "correct": 32,
+      "confusion_matrix": [
+        [
+          5,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          6,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          7,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          14
+        ]
+      ],
+      "macro_f1": 0.8201680672268907
+    },
+    "disagreements": [
+      {
+        "id": "1140d24a0507bce4008d46ca44cae1fa7cc39811",
+        "reference": "early_blight",
+        "baseline": "early_blight",
+        "candidate": "healthy"
+      },
+      {
+        "id": "850b7e586d32ea7115e5b6080dc72d840cd02990",
+        "reference": "early_blight",
+        "baseline": "early_blight",
+        "candidate": "septoria"
+      },
+      {
+        "id": "60a0aba56925478c6022f24d0aec568f9813ab49",
+        "reference": "early_blight",
+        "baseline": "early_blight",
+        "candidate": "late_blight"
+      },
+      {
+        "id": "1ad8a3dc624b9bda2a771b1329a59b54b32910a7",
+        "reference": "late_blight",
+        "baseline": "late_blight",
+        "candidate": "healthy"
+      },
+      {
+        "id": "e2d0ec552880f2f6ea1a22442241446473b8e92b",
+        "reference": "late_blight",
+        "baseline": "late_blight",
+        "candidate": "early_blight"
+      },
+      {
+        "id": "64ff3cf951b127d22e46adafee8097635d7622ab",
+        "reference": "septoria",
+        "baseline": "septoria",
+        "candidate": "early_blight"
+      }
+    ]
+  },
+  "controlled_test": {
+    "baseline": {
+      "count": 49,
+      "correct": 45,
+      "confusion_matrix": [
+        [
+          6,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          8,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          12,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          19
+        ]
+      ],
+      "macro_f1": 0.9120563797751746
+    },
+    "candidate": {
+      "count": 49,
+      "correct": 42,
+      "confusion_matrix": [
+        [
+          6,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          8,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          12,
+          0
+        ],
+        [
+          3,
+          2,
+          0,
+          16
+        ]
+      ],
+      "macro_f1": 0.84921912624699
+    },
+    "disagreements": [
+      {
+        "id": "efeaef2fc439d6b1d12d42519bf79493a3acf494",
+        "reference": "septoria",
+        "baseline": "septoria",
+        "candidate": "healthy"
+      },
+      {
+        "id": "c5e6dfd602569685b29c404e902d35b71193c4d0",
+        "reference": "septoria",
+        "baseline": "septoria",
+        "candidate": "early_blight"
+      },
+      {
+        "id": "3ea410f0ab26d546e8cdc0e356a37f7924e60b61",
+        "reference": "septoria",
+        "baseline": "late_blight",
+        "candidate": "septoria"
+      },
+      {
+        "id": "7df48d1e7811227fe8873bd10cddf1ec2ba614fe",
+        "reference": "septoria",
+        "baseline": "septoria",
+        "candidate": "early_blight"
+      },
+      {
+        "id": "d703052dbce688b242979ef21ff52d41e862c22f",
+        "reference": "septoria",
+        "baseline": "septoria",
+        "candidate": "early_blight"
+      }
+    ]
+  },
+  "historical_field": {
+    "baseline": {
+      "count": 38,
+      "correct": 19,
+      "confusion_matrix": [
+        [
+          9,
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          0,
+          1,
+          1
+        ],
+        [
+          5,
+          0,
+          5,
+          0
+        ],
+        [
+          6,
+          0,
+          0,
+          5
+        ]
+      ],
+      "macro_f1": 0.43188025210084036
+    },
+    "candidate": {
+      "count": 38,
+      "correct": 20,
+      "confusion_matrix": [
+        [
+          8,
+          0,
+          0,
+          1
+        ],
+        [
+          6,
+          1,
+          0,
+          1
+        ],
+        [
+          5,
+          0,
+          5,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          6
+        ]
+      ],
+      "macro_f1": 0.5013290802764487
+    },
+    "disagreements": [
+      {
+        "id": "6e40776e2e474e22ef6b86a3c6afee6b5ed38711",
+        "reference": "early_blight",
+        "baseline": "early_blight",
+        "candidate": "septoria"
+      },
+      {
+        "id": "5b3246319b4b4728649d2445f202b9da52e3fd41",
+        "reference": "septoria",
+        "baseline": "early_blight",
+        "candidate": "septoria"
+      },
+      {
+        "id": "180225bd8b16df5b2dacd336a4791305d7467204",
+        "reference": "healthy",
+        "baseline": "early_blight",
+        "candidate": "healthy"
+      },
+      {
+        "id": "15395f4fc58e2aad9767dfa0128f127f42b639df",
+        "reference": "healthy",
+        "baseline": "late_blight",
+        "candidate": "early_blight"
+      }
+    ]
+  },
+  "candidate_sha256": "42287969b9e572d98dc06686334cea54523e7f23b5d6cf7a85b502fb75fde158"
+}

@@ -134,3 +134,44 @@ test('CSV keeps canonical file, reference, failures and blank unscored cells, an
   assert.ok(csv.endsWith('\r\n'));
   batch.clear();
 });
+
+test('unsure results show and export history for the original label, including zero support', async () => {
+  const {fieldContext} = await import('../web/scanner.mjs');
+  const batch = new PhotoBatch(1);
+  await batch.add(photo('leaf.jpg'));
+  const result = {...model('early_blight', 'unsure'), historical_field: {
+    cohort_size: 38, predicted: 26, matched: 9, healthy_reference: 6, reference_total: 9
+  }};
+  await batch.analyze(async () => result, () => {});
+  assert.match(fieldContext(result), /26 photos “Early blight”.*matched on 9.*6 had a healthy/);
+  assert.match(batchCsv(batch, 'Same plant'), /"38","26","9","6","9"/);
+  assert.equal(fieldContext(model('healthy')), '');
+  assert.match(fieldContext({...model('healthy'), historical_field: {
+    cohort_size: 38, predicted: 0, matched: 0, healthy_reference: 0, reference_total: 8
+  }}), /never predicted “Healthy”.*8 photos/);
+  batch.clear();
+});
+
+test('analyzing one specimen leaves other queued photos pending for batch analysis', async () => {
+  const batch = new PhotoBatch(2);
+  await batch.add(photo('own-photo.jpg', 1));
+  await batch.add(photo('specimen.jpg', 2));
+  const sent = [];
+  const send = async file => { sent.push(file.name); return model('healthy'); };
+  await batch.analyze(send, () => {}, batch.items[1].id);
+  assert.deepEqual(sent, ['specimen.jpg']);
+  assert.equal(batch.remaining[0].name, 'own-photo.jpg');
+  await batch.analyze(send, () => {});
+  assert.deepEqual(sent, ['specimen.jpg', 'own-photo.jpg']);
+  batch.clear();
+});
+
+test('selecting a duplicate upload opens the same batch entry and an over-limit file has no entry', async () => {
+  const batch = new PhotoBatch(1);
+  const first = await batch.add(photo('leaf.jpg', 1));
+  assert.equal(first, batch.items[0]);
+  assert.equal(await batch.add(photo('same-leaf.jpg', 1)), first);
+  assert.equal(await batch.add(photo('over-limit.jpg', 2)), undefined);
+  assert.equal(first.duplicateCount, 1);
+  batch.clear();
+});

@@ -1,7 +1,6 @@
 import { AnalysisInterrupted, PhotoBatch, batchCsv, labels, summarize } from './batch.mjs';
 
 import {fieldReferences} from './field-references.mjs';
-import {specimens} from './specimens.mjs';
 
 const names = {
   healthy: 'Healthy', early_blight: 'Early blight', late_blight: 'Late blight',
@@ -16,6 +15,73 @@ const controlled = Object.entries({healthy:'healthy', early_blight:'early', late
       path: 'samples/' + (training ? 'training/' : '') + key + '.jpg'};
   }));
 const samples = [...fieldReferences, ...controlled];
+
+let activeReference = fieldReferences[0];
+let magnified = false;
+let activeBatchId = null;
+let compare = false;
+let comparisonReference = fieldReferences[0];
+
+function updateFeature() {
+  const previews = batch.items.filter(entry => entry.url);
+  if (activeBatchId !== null && !previews.some(entry => entry.id === activeBatchId)) {
+    activeBatchId = previews[0]?.id ?? null;
+    magnified = false;
+  }
+  const selected = previews.find(entry => entry.id === activeBatchId);
+  const sample = activeReference;
+  const item = selected ?? batch.items.find(entry => entry.reference?.key === sample.key);
+  const result = item?.result;
+  const photo = $('#feature-photo');
+  const path = selected?.url ?? sample.path;
+  if (photo.getAttribute('src') !== path) photo.src = path;
+  photo.alt = selected ? 'Selected batch photo: ' + selected.name : 'PlantDoc reference labelled ' + names[sample.label];
+  photo.classList.toggle('magnified', magnified);
+  $('#zoom').setAttribute('aria-pressed', String(magnified));
+  $('#zoom').textContent = magnified ? 'Fit photo' : 'Enlarge';
+  $('#feature-label').textContent = selected ? selected.name : sample.name;
+  $('#feature-origin').textContent = selected ? (selected.reference ? (selected.reference.training ? 'Training reference · ' : 'Batch reference · ') + names[selected.reference.label] : 'Uploaded photo') : 'PlantDoc reference label';
+  $('#source-refs').setAttribute('aria-pressed', String(!selected));
+  $('#source-batch').setAttribute('aria-pressed', String(Boolean(selected)));
+  $('#source-batch').disabled = !previews.length;
+  $('#source-batch').textContent = 'Batch (' + previews.length + ')';
+  $('#class-filter').hidden = Boolean(selected);
+  $('#bench-thumbs').hidden = Boolean(selected);
+  $('#batch-thumbs').hidden = !selected;
+  const batchThumbs = previews.map(entry => `<button data-batch-id="${entry.id}" aria-pressed="${entry.id === activeBatchId}">
+    <img alt="" src="${entry.url}"><span>${esc(entry.name)}<small>${esc(entry.result ? actions[entry.result.decision.action] : entry.state)}</small></span></button>`).join('');
+  if ($('#batch-thumbs').dataset.markup !== batchThumbs) {
+    const focused = document.activeElement?.dataset.batchId;
+    $('#batch-thumbs').innerHTML = batchThumbs;
+    $('#batch-thumbs').dataset.markup = batchThumbs;
+    if (focused) document.querySelector(`[data-batch-id="${Number(focused)}"]`)?.focus({preventScroll:true});
+  }
+  $('#compare').hidden = !selected;
+  const comparing = Boolean(selected && compare);
+  $('#compare').setAttribute('aria-pressed', String(comparing));
+  $('#compare').textContent = comparing ? 'Close comparison' : 'Compare reference';
+  $('#compare-pane').hidden = !comparing;
+  $('.bench-frame').classList.toggle('side-by-side', comparing);
+  if (comparing) {
+    $('#compare-photo').src = comparisonReference.path;
+    $('#compare-photo').alt = 'PlantDoc reference labelled ' + names[comparisonReference.label];
+    $('#compare-select').value = comparisonReference.key;
+  }
+  for (const button of document.querySelectorAll('[data-inspect]')) {
+    button.setAttribute('aria-pressed', String(!selected && button.dataset.inspect === sample.key));
+  }
+  const add = $('#feature-add');
+  add.disabled = busy || !limitsReady || Boolean(result) || item?.state === 'failed' ||
+    (!item && batch.occupiedSlots >= batch.limit) || batch.occupiedSlots > batch.limit;
+  add.textContent = busy ? 'Working…' : result ? 'Analysis complete' : !item && batch.occupiedSlots >= batch.limit ?
+    'Batch is full' : item?.state === 'interrupted' ? 'Retry selected photo' : 'Analyze selected photo';
+  const status = result?.mode === 'model' ? names[result.prediction ?? result.label] :
+    result?.mode === 'quality' ? 'Retake photo' : item?.state === 'failed' ? 'Photo skipped' : item?.error ? 'Scan interrupted' :
+    item?.state === 'analyzing' ? 'Analyzing…' : 'Ready to scan';
+  $('#specimen-result').innerHTML = `<h3>${esc(status)}</h3>` + (result ?
+    `${result.mode === 'model' ? scoreBars(result) : ''}<p><strong>${esc(actions[result.decision.action])}.</strong> ${esc(result.decision.reason)}</p>${fieldContext(result)}` :
+    `<p>${esc(item?.error || (connected ? 'Run the local model on the selected photo to see its scores and recommended next step.' : 'Connect the local model to analyze the selected photo.'))}</p>`);
+}
 
 function referenceCards(selection) {
   return selection.map(sample => `<button type="button" class="sample-card" data-sample="${sample.key}">
@@ -60,10 +126,29 @@ function setStatus(status) {
 export function mountScanner(status, refreshStatus) {
   setStatus(status);
   $('#app').innerHTML = `
-    <section class="intro scanner-intro">
-      <div class="hero-copy"><div class="status"><span class="dot"></span><span id="model-status"></span></div>
-        <h1>Tomato leaf scanner</h1><p>Choose photos from one plant or crop to check each leaf and see which ones need a closer look.</p></div>
-      ${specimens()}
+    <section class="bench" aria-labelledby="scanner-title">
+      <div class="bench-heading"><h1 id="scanner-title">Leaf workbench</h1>
+        <span class="status"><span class="dot"></span><span id="model-status"></span></span>
+        <button class="btn" id="hero-upload">↑ Upload photos</button></div>
+      <div class="bench-grid">
+        <section class="bench-library"><h2>Photo library</h2>
+          <div class="library-sources" role="group" aria-label="Photo source"><button id="source-refs">References</button><button id="source-batch">Batch</button></div>
+          <select id="class-filter" aria-label="Filter specimens by reference label"><option value="">All reference labels</option>
+            ${labels.map(label => `<option value="${label}">${names[label]}</option>`).join('')}</select>
+          <div id="batch-thumbs" hidden></div><div id="bench-thumbs">${fieldReferences.map(sample => `<button data-inspect="${sample.key}" data-label="${sample.label}">
+            <img alt="" loading="lazy" src="${sample.path}"><span>${esc(names[sample.label])}<small>${esc(sample.name.split(' · ')[1])}</small></span></button>`).join('')}</div>
+        </section>
+        <figure class="bench-view"><div class="bench-viewbar"><span>Photo viewer</span><button id="compare" hidden>Compare reference</button><button id="zoom" aria-pressed="false">Enlarge</button></div>
+          <div class="bench-frame"><div class="primary-photo"><img id="feature-photo" alt=""></div>
+            <div id="compare-pane" hidden><label for="compare-select">PlantDoc reference</label><select id="compare-select">${fieldReferences.map(entry => `<option value="${entry.key}">${esc(entry.name)}</option>`).join('')}</select>
+              <div><img id="compare-photo" alt=""></div></div></div>
+          <figcaption><small id="feature-origin">PlantDoc reference label</small><strong id="feature-label"></strong></figcaption>
+        </figure>
+        <section class="bench-inspector"><h2>Model readout</h2><div id="specimen-result" aria-live="polite"></div>
+          <button id="feature-add"></button>
+          <p class="bench-limit">Healthy field leaves can receive high disease scores. <a href="#evidence">Compare field results ↗</a></p>
+        </section>
+      </div>
     </section>
     <div class="scan-layout">
       <section class="panel body" aria-labelledby="upload-heading">
@@ -78,7 +163,8 @@ export function mountScanner(status, refreshStatus) {
         <input id="file" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
         <input id="camera-file" type="file" accept="image/*" capture="environment" hidden>
         <p class="photo-tips">Fill the frame with one leaf, tap to focus, and use even daylight.</p>
-        <details class="demo"><summary>Try 25 field reference photos</summary>
+        <p class="photo-tips">Scoring saves a local file fingerprint. Keep evaluation photos in <a href="#collection">Field collection</a> with predictions hidden.</p>
+        <details class="demo" id="field-library"><summary>Try 25 field reference photos</summary>
           <p class="photo-tips">Select individual leaves or load the field set. Labels come from the archived PlantDoc benchmark.</p>
           <button class="btn" id="field-references"></button>
           <div class="sample-grid">${referenceCards(fieldReferences)}</div>
@@ -91,25 +177,77 @@ export function mountScanner(status, refreshStatus) {
           <p class="sample-credit">PlantVillage · <a href="samples/credits.json">Photo credits &amp; CC BY-SA 3.0</a></p>
         </details>
         <button class="btn primary full" id="analyze">Analyze photos</button>
-        <p class="live-progress" role="status" id="activity"></p><progress id="progress" aria-label="Batch progress" hidden></progress>
+        <p class="live-progress" role="status" id="activity" tabindex="-1"></p><progress id="progress" aria-label="Batch progress" hidden></progress>
+        <button class="results-link" id="show-results" hidden>View photo results ↓</button>
       </section>
       <section class="panel body batch-summary" aria-labelledby="summary-heading">
-        <h2 id="summary-heading">Group summary</h2>
+        <h2 id="summary-heading">Batch overview</h2>
         <div id="summary"></div>
         <div class="button-row"><button class="btn" id="csv">Download CSV</button><button class="btn" id="clear">Clear batch</button></div>
-        <aside class="scope-note"><h3>Screening limits</h3><p>The model missed all 8 healthy leaves in its historical field check. It supports tomato leaves and four labels. Other crops and diseases can receive misleading scores.</p><a href="#evidence">See field results →</a> · <a href="#pairs">Compare backgrounds →</a></aside>
+        <aside class="scope-note"><h3>Screening limits</h3><p>The model covers four tomato leaf labels. Healthy field leaves can receive high disease scores. Other crops and diseases can receive misleading scores.</p><a href="#evidence">See field results →</a> · <a href="#pairs">Compare backgrounds →</a></aside>
       </section>
     </div>
     <section class="panel body list-panel" aria-labelledby="photos-heading">
-      <h2 id="photos-heading">Photos <span id="photo-count"></span></h2>
+      <h2 id="photos-heading" tabindex="-1">Photos <span id="photo-count"></span></h2>
       <div id="photo-list"></div>
     </section>`;
+  $('#hero-upload').onclick = () => $('#file').click();
+  $('#source-refs').onclick = () => { activeBatchId = null; magnified = false; updateFeature(); };
+  $('#source-batch').onclick = () => { activeBatchId = batch.items.find(entry => entry.url)?.id ?? null; magnified = false; updateFeature(); };
+  $('#batch-thumbs').onclick = event => {
+    const button = event.target.closest('[data-batch-id]');
+    if (button) { activeBatchId = Number(button.dataset.batchId); magnified = false; updateFeature(); }
+  };
+  $('#compare').onclick = () => { compare = !compare; updateFeature(); };
+  $('#compare-select').onchange = event => {
+    comparisonReference = fieldReferences.find(entry => entry.key === event.target.value);
+    updateFeature();
+  };
+  $('#class-filter').value = '';
+  $('#class-filter').onchange = event => {
+    const label = event.target.value;
+    for (const button of document.querySelectorAll('[data-inspect]')) {
+      button.hidden = Boolean(label) && button.dataset.label !== label;
+    }
+    if (label && activeReference.label !== label) {
+      activeReference = fieldReferences.find(sample => sample.label === label);
+      magnified = false;
+    }
+    updateFeature();
+  };
+  $('#bench-thumbs').onclick = event => {
+    const button = event.target.closest('[data-inspect]');
+    if (!button) return;
+    activeReference = fieldReferences.find(sample => sample.key === button.dataset.inspect);
+    magnified = false;
+    updateFeature();
+  };
+  $('#zoom').onclick = () => { magnified = !magnified; updateFeature(); };
+  $('#feature-add').onclick = async () => {
+    const sample = activeReference;
+    let item = activeBatchId === null ? batch.items.find(entry => entry.reference?.key === sample.key) : batch.items.find(entry => entry.id === activeBatchId);
+    if (!item) {
+      await addReferences([sample]);
+      item = batch.items.find(entry => entry.reference?.key === sample.key);
+    }
+    if (item) await analyze(refreshStatus, item.id);
+    else if ($('#specimen-result')) $('#specimen-result').textContent = activity || 'Could not add this reference. Check your batch below.';
+  };
   $('#group').value = group;
   $('#group').onchange = event => { group = event.target.value; render(); };
+  $('#show-results').onclick = () => {
+    $('#photos-heading').focus();
+    $('#photos-heading').scrollIntoView({block: 'start'});
+  };
   $('#choose').onclick = () => $('#file').click();
   $('#camera').onclick = () => $('#camera-file').click();
   for (const input of [$('#file'), $('#camera-file')]) {
-    input.onchange = () => { const files = Array.from(input.files); input.value = ''; addFiles(files); };
+    input.onchange = async () => {
+      const files = Array.from(input.files);
+      input.value = '';
+      if (!files.length) return;
+      await addFiles(files);
+    };
   }
   const drop = $('#drop');
   drop.ondragover = event => { event.preventDefault(); if (!busy) drop.classList.add('drag'); };
@@ -159,7 +297,18 @@ async function addFiles(files) {
   activity = 'Checking selected files…';
   render();
   try {
-    for (const file of files) await batch.add(file);
+    let firstPhoto;
+    for (const file of files) {
+      const item = await batch.add(file);
+      if (!firstPhoto && item?.url) firstPhoto = item;
+    }
+    if (firstPhoto) {
+      activeBatchId = firstPhoto.id;
+      magnified = false;
+      $('.bench')?.scrollIntoView({block:'start'});
+    } else {
+      $('#photos-heading')?.focus();
+    }
     activity = '';
   } catch (error) {
     activity = error.message;
@@ -254,7 +403,7 @@ export async function requestPrediction(data) {
   return result;
 }
 
-async function analyze(refreshStatus) {
+async function analyze(refreshStatus, selectedId) {
   if (busy || !limitsReady) return;
   busy = true;
   try {
@@ -282,7 +431,7 @@ async function analyze(refreshStatus) {
       completed = index;
       activity = item ? `Analyzing ${index + 1} of ${count} · ${item.name}` : `Finished checking ${count} ${count === 1 ? 'photo' : 'photos'}.`;
       render();
-    });
+    }, selectedId);
     if (interrupted) activity = `Batch paused. ${interrupted.error} Resume when the server is ready.`;
   } finally {
     busy = false;
@@ -296,8 +445,9 @@ function render() {
   const paused = batch.items.some(item => item.state === 'interrupted');
   $('#model-status').textContent = !limitsReady ? 'Connecting to local model…' : paused ? 'Screening paused' :
     connected ? 'Local model connected' : 'Local model unavailable';
+  updateFeature();
   $('#batch-limit').textContent = batch.limit;
-  for (const button of document.querySelectorAll('#choose, #camera, #group, [data-sample]')) button.disabled = busy || !limitsReady;
+  for (const button of document.querySelectorAll('#hero-upload, #choose, #camera, #group, [data-sample]')) button.disabled = busy || !limitsReady;
   const selected = new Set(batch.items.map(item => item.reference?.key));
   for (const button of document.querySelectorAll('[data-sample]')) {
     button.setAttribute('aria-pressed', String(selected.has(button.dataset.sample)));
@@ -315,6 +465,7 @@ function render() {
   $('#analyze').textContent = paused ? `Resume ${count}` : !connected && limitsReady ?
     (pending ? `Reconnect and analyze ${count}` : 'Reconnect to model') : pending ? `Analyze ${count}` : 'Analyze photos';
   $('#clear').disabled = busy || (!batch.items.length && !batch.overLimit);
+  $('#show-results').hidden = busy || !batch.items.some(item => item.result || item.state === 'failed');
   $('#csv').disabled = busy || !batch.items.length;
   $('#activity').textContent = excess ? `Remove ${excess} ${excess === 1 ? 'photo' : 'photos'} to meet the current batch limit.` : activity;
   $('#progress').hidden = !busy || !total;
@@ -327,21 +478,43 @@ function render() {
 }
 
 function summaryView() {
-  if (!batch.items.length && !batch.overLimit) return '<p class="summary-empty">Add photos to see class counts, retakes and expert reviews for this group.</p>';
+  if (!batch.items.length && !batch.overLimit) return '<dl class="batch-stats"><div><dt>Photos scored</dt><dd>0</dd></div><div><dt>Retakes</dt><dd>0</dd></div><div><dt>Expert reviews</dt><dd>0</dd></div></dl><p class="summary-empty">Add a leaf photo to start this batch.</p>';
   const s = summarize(batch.items);
   const modeled = Object.values(s.counts).some(count => count);
   const message = s.suspected ? 'Flagged for review · possible disease' :
     modeled ? 'Plant health remains unconfirmed' : 'No model predictions yet';
   const counts = Object.entries(s.counts).map(([code, count]) => `<div><dt>${names[code]}</dt><dd>${count}</dd></div>`).join('');
   return `<p>${esc(groupName())} · ${batch.items.length} ${batch.items.length === 1 ? 'entry' : 'entries'}</p>
+    <dl class="batch-stats"><div><dt>Photos scored</dt><dd>${Object.values(s.counts).reduce((a,b) => a+b,0)}</dd></div><div><dt>Retakes</dt><dd>${s.retakes}</dd></div><div><dt>Expert reviews</dt><dd>${s.experts}</dd></div></dl>
     <p class="group-verdict ${s.suspected ? 'flagged' : ''}"><strong>${message}</strong></p>
     ${s.suspected ? '<p>A disease appeared in the original, mirrored or rotated view, or among the plausible conditions. Ask an expert to check this group.</p>' : ''}
     <h3>Predictions</h3><dl class="count-list">${counts}</dl>
     <h3>Follow-up</h3><dl class="count-list">
-      <div><dt>Retakes</dt><dd>${s.retakes}</dd></div><div><dt>Expert reviews</dt><dd>${s.experts}</dd></div>
       <div><dt>Failures</dt><dd>${s.failures}</dd></div><div><dt>Duplicates skipped</dt><dd>${s.duplicates}</dd></div>
       ${s.pending ? `<div><dt>Awaiting results</dt><dd>${s.pending}</dd></div>` : ''}
     </dl>${batch.overLimit ? `<p class="error">${batch.overLimit} over the batch limit. Remove entries or start another batch to add those files.</p>` : ''}`;
+}
+
+export function fieldContext(result) {
+  const h = result.historical_field;
+  if (!h) return '';
+  const label = names[result.label];
+  const heading = 'Historical field check · ' + h.cohort_size + ' photos';
+  const finding = h.predicted
+    ? `The model called ${h.predicted} photos “${label}”. The reference label matched on ${h.matched} of them.`
+    : `The model never predicted “${label}” in this check. There were ${h.reference_total} photos with that reference label.`;
+  const falseAlarms = result.label !== 'healthy' && h.healthy_reference
+    ? ` Of those ${h.predicted} photos, ${h.healthy_reference} had a healthy reference label.` : '';
+  return `<p class="field-context"><strong>${esc(heading)}</strong><br>${esc(finding + falseAlarms)}</p>`;
+}
+
+function scoreBars(r) {
+    const scores = Object.entries(r.probabilities ?? {})
+      .filter(([, score]) => Number.isFinite(score) && score >= 0 && score <= 1)
+      .sort(([, a], [, b]) => b - a)
+      .map(([key, score]) => `<div><dt>${esc(names[key] ?? key)}</dt>
+        <dd><span class="score-track" aria-hidden="true"><i style="width:${percent(score)}"></i></span>${percent(score)}</dd></div>`).join('');
+    return `<dl class="score-bars" aria-label="Original view model scores">${scores}</dl>`;
 }
 
 function photoView(item, open) {
@@ -352,14 +525,14 @@ function photoView(item, open) {
   if (r?.mode === 'model') {
     const prediction = r.prediction ?? r.label;
     const details = (r.candidates ?? []).map(c => names[c] || c).join(', ') || 'None';
-    const scores = Object.entries(r.probabilities ?? {}).map(([key, score]) => `<div><dt>${esc(names[key] ?? key)}</dt><dd>${percent(score)}</dd></div>`).join('');
-    content = `<div class="photo-prediction"><strong>${esc(names[prediction])}</strong><span>Model score ${percent(r.confidence)}</span></div>
+    content = `<div class="photo-prediction"><strong>${esc(names[prediction])}</strong><span>${prediction === 'unsure' ? esc(names[r.label]) + ' score' : 'Model score'} ${percent(r.confidence)}</span></div>
       <p><strong>${esc(actions[r.decision.action])}.</strong> ${esc(r.decision.reason)}</p>
+      ${fieldContext(r)}
       <details data-id="${item.id}" ${open ? 'open' : ''}><summary>Prediction details</summary>
         <p>Original view · ${esc(names[r.label])}<br>Plausible conditions · ${esc(details)}</p>
         ${r.mirror_label ? `<p>Mirrored view · ${esc(names[r.mirror_label])}<br>90° rotation · ${esc(names[r.rotated_label])}<br>Scores below are for the original view. Matching views can still be wrong.</p>` : ""}
         ${Number.isFinite(r.score_threshold) ? `<p>Provisional unsure threshold · ${percent(r.score_threshold)}</p>` : ''}
-        <dl class="count-list">${scores}</dl><p>Model scores can be high on incorrectly classified field photos.</p>
+        ${scoreBars(r)}<p>Model scores can be high on incorrectly classified field photos.</p>
         <button class="btn" data-action="json" data-photo="${item.id}">Download observation</button>
       </details>`;
   } else if (r?.mode === 'quality') {

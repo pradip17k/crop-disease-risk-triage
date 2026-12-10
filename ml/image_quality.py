@@ -58,15 +58,22 @@ def alternating_border(pixels):
     return all(middle[i][0]!=middle[i-1][0] for i in range(1,len(middle)))
 
 def check_cutout(image):
-    rgba=image.convert('RGBA');w,h=rgba.size
-    alpha=rgba.getchannel('A').histogram();transparent=sum(alpha[:250])/(w*h)
-    if transparent>.15:
-        return 'This image has a substantial transparent background and may be a cutout. Use an original camera photograph of a leaf.'
-    # Inspect bounded-resolution outer edges; never use filename or disease label.
-    ratio=min(1,512/max(w,h));rgba=rgba.resize((max(1,round(w*ratio)),max(1,round(h*ratio))))
-    w,h=rgba.size
-    lines=[[rgba.getpixel((x,y)) for x in range(w)] for y in [0,h-1]]
-    lines += [[rgba.getpixel((x,y)) for y in range(h)] for x in [0,w-1]]
+    w, h = image.size
+    if image.mode == 'RGB' and 'transparency' not in image.info:
+        # Camera JPEGs have no alpha channel. Inspect their RGB borders directly.
+        border_image = image
+    else:
+        border_image = image.convert('RGBA')
+        alpha = border_image.getchannel('A').histogram()
+        if sum(alpha[:250]) / (w * h) > .15:
+            return 'This image has a substantial transparent background and may be a cutout. Use an original camera photograph of a leaf.'
+    ratio = min(1, 512 / max(w, h))
+    if ratio < 1:
+        border_image = border_image.resize((max(1, round(w * ratio)), max(1, round(h * ratio))))
+    w, h = border_image.size
+    pixel = border_image.load()
+    lines = [[pixel[x, y] for x in range(w)] for y in (0, h - 1)]
+    lines += [[pixel[x, y] for y in range(h)] for x in (0, w - 1)]
     if sum(alternating_border(line) for line in lines)>=2:
         return 'A regular checkerboard background suggests an edited cutout. Use an original photograph with a natural background; no disease inference was performed.'
     return None

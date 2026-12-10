@@ -31,6 +31,22 @@ class InferenceTests(unittest.TestCase):
         self.assertEqual(r['mode'],'model');self.assertAlmostEqual(sum(r['probabilities'].values()),1)
         self.assertIn(r['label'],r['probabilities']);self.assertIn(r['decision']['action'],{'expert','recapture'})
         self.assertFalse(r['unknown_check_available'])
+        self.assertEqual(r['historical_field'], dict(cohort_size=38, predicted=26,
+                         matched=9, healthy_reference=6, reference_total=9))
+
+    def test_field_history_requires_matching_evaluation(self):
+        import tempfile
+        profile, _ = server.runtime()
+        self.assertEqual(profile['field_history']['healthy'], dict(cohort_size=38,
+                         predicted=0, matched=0, healthy_reference=0, reference_total=8))
+        self.assertEqual(server.field_history(server.BUNDLE, dict(profile, model_sha256='other')), {})
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            self.assertEqual(server.field_history(root, profile), {})
+            report = json.loads((server.BUNDLE/'evaluation.json').read_text())
+            report['field']['known']['count'] += 1
+            (root/'evaluation.json').write_text(json.dumps(report))
+            self.assertEqual(server.field_history(root, profile), {})
     def test_provisional_threshold_preserves_real_scores_and_handles_boundary(self):
         request = dict(image=base64.b64encode((server.WEB/'samples/early.jpg').read_bytes()).decode())
         with patch.dict(server.SETTINGS, score_threshold=1):
@@ -122,6 +138,18 @@ class InferenceTests(unittest.TestCase):
 
 
 class ScannerSettingsTests(unittest.TestCase):
+    def test_thread_override_and_platform_defaults(self):
+        self.assertEqual(server.inference_threads({'TRIAGE_INFERENCE_THREADS': '3'}), 3)
+        for invalid in ('0', '-1', '2.5'):
+            with self.assertRaisesRegex(ValueError, 'TRIAGE_INFERENCE_THREADS'):
+                server.inference_threads({'TRIAGE_INFERENCE_THREADS': invalid})
+        count = 'process_cpu_count' if hasattr(server.os, 'process_cpu_count') else 'cpu_count'
+        with patch.object(server.os, count, return_value=8), patch('server.platform.system', return_value='Darwin'):
+            with patch('server.platform.machine', return_value='arm64'):
+                self.assertEqual(server.inference_threads({}), 4)
+            with patch('server.platform.machine', return_value='x86_64'):
+                self.assertEqual(server.inference_threads({}), 2)
+
     def test_defaults_overrides_and_invalid_settings(self):
         self.assertEqual(server.scanner_settings({})['max_batch_files'], 25)
         self.assertEqual(server.scanner_settings({})['score_threshold'], 0.70)

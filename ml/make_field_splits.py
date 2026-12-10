@@ -64,7 +64,7 @@ def group_reviewed(rows):
         validate_reviewed(row)
     groups = capture_groups(rows)
     if exposed_groups(rows, groups):
-        raise ValueError('Background-study group present. Export verified images again before splitting.')
+        raise ValueError('A model-exposed group is present. Export verified images again before splitting.')
     return [dict(row, group=groups[row['id']]) for row in rows]
 
 def check_splits(rows):

@@ -72,7 +72,7 @@ def decide(label, confidence, candidates, profile, quality_ok=True, unfamiliar=F
     if unfamiliar or label == 'unknown' or not candidates:
         return dict(action='expert', reason='The image does not support a reliable known condition. Ask an agricultural specialist to verify it.')
     if len(candidates) > 1:
-        return dict(action='recapture', reason='More than one condition remains plausible. Add a clearer photo of another affected leaf; seek expert review if uncertainty persists.')
+        return dict(action='recapture', reason='More than one condition remains plausible. Take a clear photo of one leaf from the same plant in even light. If the result is still uncertain, ask an expert to review it.')
     if not profile.get('independently_evaluated') or not profile.get('guidance_enabled'):
         return dict(action='expert', reason='This prediction has no independently evaluated guidance policy. Expert verification is recommended.')
     threshold = profile.get('min_confidence')

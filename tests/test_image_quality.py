@@ -19,3 +19,8 @@ class CutoutTests(unittest.TestCase):
         from PIL import Image
         self.assertIn('transparent',check_cutout(Image.new('RGBA',(240,240),(0,100,0,0))))
         self.assertIsNone(check_cutout(Image.new('RGB',(240,240),(220,220,220))))
+    def test_rgb_with_transparent_color_key_is_checked(self):
+        from PIL import Image
+        photo = Image.new('RGB', (240, 240), (0, 100, 0))
+        photo.info['transparency'] = (0, 100, 0)
+        self.assertIn('transparent', check_cutout(photo))

@@ -2,6 +2,10 @@
 
 A local web app that screens photos from one tomato plant or crop. The bundled MobileNetV3-Small model scores four classes: healthy, early blight, late blight and Septoria leaf spot.
 
+## Latest field comparison
+
+The **Research & evidence** page compares the live MobileNetV3-Small scanner with an experimental DINOv2 classifier. On the same historical field photos, healthy recall rose from **0/8 to 3/8**. Both models scored **19/38** overall. DINOv2 called **2/30** diseased leaves healthy, compared with **0/30** for MobileNet. On the controlled test, the models scored **47/49** and **45/49**, respectively. These counts use the original top label before scanner checks. The candidate requires independent field evaluation and calibration before deployment. [Protocol](experiments/dinov2-small-ridge/protocol.md) · [Per-photo comparison](experiments/dinov2-small-ridge/comparison.json)
+
 ## Run locally
 
 Start the app from the repository root using the Python 3.12 environment:
@@ -10,9 +14,11 @@ Start the app from the repository root using the Python 3.12 environment:
 .venv/bin/python server.py
 ```
 
-Open [the local scanner](http://127.0.0.1:4180). For a fresh checkout, create the environment with `python3.12 -m venv .venv` and install `ml/requirements.txt` with `.venv/bin/python -m pip install -r ml/requirements.txt`. The model is included. Once dependencies are installed the scanner runs offline, binds to loopback, and keeps uploads in memory.
+Open [the local scanner](http://127.0.0.1:4180). For a fresh checkout, create the environment with `python3.12 -m venv .venv` and install `ml/requirements.txt` with `.venv/bin/python -m pip install -r ml/requirements.txt`. The model is included. Once dependencies are installed the scanner runs offline, binds to loopback, and processes scanner uploads in memory. After a model score is computed, the scanner saves only a SHA-256 file fingerprint in the local field-collection database.
 
 ### Screen a group of photos
+
+The **Leaf workbench** opens with a filterable library of 25 field references. Select a thumbnail and choose **Analyze selected photo** to run that specimen alone and inspect its scores beside the original photo. Use **Upload photos** to open your own images in the **Batch** pane. Select a thumbnail to scan just that leaf. **Compare reference** puts a labelled PlantDoc photo beside yours for visual inspection. Changing the comparison photo does not affect inference.
 
 Expand **Try 25 field reference photos** to select archived PlantDoc photos or load all 25 in an empty batch. The set contains seven healthy, six early blight, six late blight and six Septoria examples. The eight controlled PlantVillage examples remain available separately. Five are marked training photos. Both groups have photo credits and source labels. Batches containing references are marked as demos in CSV exports. The same field photos are browsable from Field collection and stay outside the fresh-capture totals.
 
@@ -66,6 +72,8 @@ For a future run, supply a CSV of held-out, independently labelled photos with t
 Run `.venv/bin/python -m ml.check_mirror` with the restored source-v2 validation photos to compare single-view predictions with averaged original and horizontally mirrored logits. The script checks three lighting conditions on the same controlled photos. This exploratory comparison leaves the live model and calibration untouched.
 
 ### Provisional orientation check
+
+Each scored result includes historical field counts for the original top label when a matching evaluation is available. For example, 9 of the 26 historical early-blight calls matched their reference label, and 6 of those 26 photos were labelled healthy. These counts describe the archived cohort. They are also included in CSV and JSON exports.
 
 The scanner runs each usable photo, its horizontal reflection and a 90° rotation through one cached model. A change of top class triggers **Unsure** and expert review. Scores and conformal labels use the original view. A disease in any view flags the batch. Prediction details and CSV show all three labels. Agreement can still be wrong.
 
@@ -173,7 +181,7 @@ The live scanner uses view disagreement as an uncertainty signal. An offline can
 
 Open [Field collection](http://127.0.0.1:4180/#collection). Enter the visit date and session ID once. Give each physical plant a stable ID and save one or more original natural-background photos. Selecting the same file twice counts it once. The collection totals show distinct plants and sessions alongside photo count.
 
-Record a reference label, reviewer and supporting observation before revealing any prediction. Choose **Uncertain** if the evidence is insufficient. Keep predictions hidden for potential evaluation plants. Revealing a result marks the entire linked plant/session group as exposed for future verified exports and split checks on this installation.
+Record a reference label, reviewer and supporting observation before revealing any prediction. Choose **Uncertain** if the evidence is insufficient. Keep predictions hidden for potential evaluation plants. A scored photo from the regular scanner or the collection reveal marks its linked plant/session group as exposed for future verified exports and split checks on this installation. This also works if you scan first and collect later. A capture-quality rejection with no model score leaves the group eligible for further review. Scoring records no filename, image bytes or score in the fingerprint table. The new scanner history starts with this version. Exact matches detect renamed files; edited copies still need overlap review. Recheck frozen splits before use, since scanning can happen after export.
 
 Photos and observations stay in the local collection database under `outputs/`. To pass a recorded batch to the existing reviewer, create a new snapshot and matching review log:
 
@@ -187,3 +195,15 @@ The snapshot includes pending rows so plant/session links survive review. Confir
 The [Research & evidence](http://127.0.0.1:4180/#evidence) page includes the six archived PlantDoc photos labelled healthy whose highest original model score was early blight. Each card shows the original score, a replayed scanner action and the source photo. Rebuild the local gallery with `.venv/bin/python -m ml.build_error_gallery` when the archived photos and matching model are installed.
 
 Field coverage by label shows how many photos have each first-review label and how many separate plant/visit groups still have predictions hidden. A group containing several labels can contribute to several rows. The reveal button shows how many linked photos its action affects. Pending and uncertain reviews have separate counts.
+
+### Experimental class-average model
+
+The offline centroid candidate uses the frozen source-v2 feature extractor and four class averages fitted on its original 475 training photos. Use the training dependencies and the original, checksum-matched source and historical field images to reproduce it:
+
+```sh
+.venv/bin/python -m ml.evaluate_centroids --output outputs/centroid-run
+```
+
+This writes a standalone ONNX classifier and a paired comparison to a new directory. Use the scanner's original 224×224 RGB preprocessing and take the highest `class_scores` entry in the report's `class_order`. The scores are uncalibrated. [Measured results](experiments/source-v2-centroids/comparison.json) include per-class confusion matrices and changed predictions. Source-v2 remains active because the candidate lost controlled validation accuracy (32/38 versus 38/38) and controlled test accuracy (42/49 versus 45/49). The reused historical field benchmark improved from 19/38 to 20/38, with healthy recall moving from 0/8 to 1/8. Independent field evaluation is pending.
+
+On Apple Silicon the scanner uses up to four CPU threads per model call. Other machines default to up to two. Set `TRIAGE_INFERENCE_THREADS` to a positive integer before starting the server to override this setting. Photos still receive separate original, mirrored and rotated checks.
