@@ -132,7 +132,27 @@ def model_input(image):
     return ((pixels - [.485,.456,.406])/[.229,.224,.225]).transpose(2,0,1)[None].astype(np.float32)
 
 
-def infer(data, *, bundle=None, record_exposure=False):
+DINO_LOCK = Lock()
+
+
+@lru_cache(maxsize=1)
+def dino_runtime():
+    from ml.evaluate_dinov2 import OUTPUT, WEIGHTS, WEIGHTS_SHA, digest, load_encoder
+    import numpy as np
+    report = json.loads((OUTPUT/'comparison.json').read_text())
+    head = OUTPUT/'readout.npz'
+    if digest(head) != report['head_sha256'] or digest(WEIGHTS) != WEIGHTS_SHA:
+        raise ValueError('Unexpected DINOv2 weights')
+    with np.load(head) as saved:
+        classes = saved['classes'].tolist()
+        coef, bias = saved['coef'], saved['bias']
+    if classes != report['class_order']:
+        raise ValueError('Unexpected DINOv2 classes')
+    model, device = load_encoder()
+    return model, device, classes, coef, bias
+
+
+def infer(data, *, bundle=None, record_exposure=False, compare_dino=False):
     try:
         import numpy as np
         from PIL import Image, ImageOps, UnidentifiedImageError
@@ -169,6 +189,15 @@ def infer(data, *, bundle=None, record_exposure=False):
     except Exception as error:
         raise ModelUnavailable('The local model could not finish this prediction. Check the model, then resume the batch.') from error
 
+    if compare_dino:
+        try:
+            from ml.evaluate_dinov2 import encode_photos
+            with DINO_LOCK:
+                model, device, classes, coef, bias = dino_runtime()
+                ranking = encode_photos(model, [image], device) @ coef + bias
+            result['dinov2_label'] = classes[int(ranking.argmax())]
+        except Exception as error:
+            raise ModelUnavailable('DINOv2 comparison unavailable. Check the optional local model files and training dependencies described in the README.') from error
     history = profile.get('field_history', {}).get(result['label'])
     if history is not None:
         result['historical_field'] = history
@@ -286,7 +315,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         collection = {'/api/collection/add':field_collection.collect, '/api/collection/review':field_collection.review}
         reveal = self.path == '/api/collection/reveal'
-        if self.path not in collection and not reveal and self.path not in ('/api/analyze', '/api/compare-backgrounds'):
+        if self.path not in collection and not reveal and self.path not in ('/api/analyze', '/api/compare-models', '/api/compare-backgrounds'):
             self.send_error(404)
             return
         paired = self.path == '/api/compare-backgrounds'
@@ -305,7 +334,7 @@ class Handler(BaseHTTPRequestHandler):
                 raw, _ = field_collection.photo(field_collection.field(data, 'id'), require_review=True)
                 result = infer({'image':base64.b64encode(raw).decode()}, record_exposure=True)
             else:
-                result = compare_backgrounds(data) if paired else infer(data, record_exposure=True)
+                result = compare_backgrounds(data) if paired else infer(data, record_exposure=True, compare_dino=self.path == '/api/compare-models')
             status = 200
         except ValueError as error:
             result, status = dict(error=str(error), retryable=False), 400

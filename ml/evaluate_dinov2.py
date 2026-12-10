@@ -27,19 +27,24 @@ def digest(path):
 
 
 @torch.inference_mode()
-def features(model, rows, root, device):
+def encode_photos(model, photos, device):
     transform = transforms.Compose([
         transforms.Resize((336, 336)), transforms.ToTensor(),
         transforms.Normalize([.485, .456, .406], [.229, .224, .225])
     ])
+    inputs = torch.stack([transform(photo.convert('RGB')) for photo in photos])
+    tokens = model.forward_features(inputs.to(device))
+    cls = unit_vectors(tokens['x_norm_clstoken'].cpu().numpy())
+    patches = unit_vectors(tokens['x_norm_patchtokens'].mean(dim=1).cpu().numpy())
+    return np.concatenate((cls, patches), axis=1).astype(np.float64)
+
+
+def features(model, rows, root, device):
     batches = []
     for start in range(0, len(rows), 8):
-        inputs = torch.stack([transform(read_photo(row, root)) for row in rows[start:start + 8]])
-        tokens = model.forward_features(inputs.to(device))
-        cls = unit_vectors(tokens['x_norm_clstoken'].cpu().numpy())
-        patches = unit_vectors(tokens['x_norm_patchtokens'].mean(dim=1).cpu().numpy())
-        batches.append(np.concatenate((cls, patches), axis=1))
-    return np.concatenate(batches).astype(np.float64)
+        photos = [read_photo(row, root) for row in rows[start:start + 8]]
+        batches.append(encode_photos(model, photos, device))
+    return np.concatenate(batches)
 
 
 def ridge(x, y, strength):
@@ -64,6 +69,15 @@ def metrics(truth, predicted, classes):
                 diseased_called_healthy=int(matrix[:, healthy].sum() - hits[healthy]))
 
 
+def load_encoder():
+    torch.set_num_threads(4)
+    device = 'mps' if torch.backends.mps.is_available() else 'cpu'
+    model = torch.hub.load(str(REPO), 'dinov2_vits14', source='local', pretrained=False)
+    model.load_state_dict(torch.load(WEIGHTS, map_location='cpu', weights_only=True))
+    model.eval().to(device)
+    return model, device
+
+
 def run():
     config = json.loads((ROOT / 'experiments/source-v2/config.json').read_text())
     classes = config['classes']
@@ -82,11 +96,7 @@ def run():
     train = [r for r in rows if r['role'] == 'train']
     validation = [r for r in rows if r['role'] == 'validation']
     test = [r for r in rows if r['role'] == 'test']
-    torch.set_num_threads(4)
-    device = 'mps' if torch.backends.mps.is_available() else 'cpu'
-    model = torch.hub.load(str(REPO), 'dinov2_vits14', source='local', pretrained=False)
-    model.load_state_dict(torch.load(WEIGHTS, map_location='cpu', weights_only=True))
-    model.eval().to(device)
+    model, device = load_encoder()
     def targets(records):
         return np.array([classes.index(r['label']) for r in records])
     x = features(model, train, root, device)

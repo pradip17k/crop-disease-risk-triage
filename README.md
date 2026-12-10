@@ -20,6 +20,10 @@ Open [the local scanner](http://127.0.0.1:4180). For a fresh checkout, create th
 
 The **Leaf workbench** opens with a filterable library of 25 field references. Select a thumbnail and choose **Analyze selected photo** to run that specimen alone and inspect its scores beside the original photo. Use **Upload photos** to open your own images in the **Batch** pane. Select a thumbnail to scan just that leaf. **Compare reference** puts a labelled PlantDoc photo beside yours for visual inspection. Changing the comparison photo does not affect inference.
 
+After a successful scan, choose **Compare with DINOv2** to run the optional local encoder and trained tomato classifier on the selected photo. The workbench displays both original-view top labels. MobileNet supplies the screening recommendation. DINOv2 has no calibrated confidence score. Try **Healthy · Field 2** for a reproducible disagreement.
+
+For a fresh checkout, install the extra dependencies with `.venv/bin/python -m pip install -r ml/training-requirements.txt` and follow the [encoder checkout and weights instructions](experiments/dinov2-small-ridge/protocol.md#reproduce-the-local-run). The trained linear readout is included in Git. Once the pinned encoder and weights are on disk, both models run locally without an API key.
+
 Expand **Try 25 field reference photos** to select archived PlantDoc photos or load all 25 in an empty batch. The set contains seven healthy, six early blight, six late blight and six Septoria examples. The eight controlled PlantVillage examples remain available separately. Five are marked training photos. Both groups have photo credits and source labels. Batches containing references are marked as demos in CSV exports. The same field photos are browsable from Field collection and stay outside the fresh-capture totals.
 
 1. Choose **Same plant** or **Same tomato crop**. Select or drop one or more JPEG, PNG or WebP stills. **Take a photo** requests the camera on browsers that support capture. Frame one leaf per photo in even light and tap the leaf to focus.

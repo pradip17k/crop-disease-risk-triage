@@ -75,6 +75,13 @@ function updateFeature() {
     (!item && batch.occupiedSlots >= batch.limit) || batch.occupiedSlots > batch.limit;
   add.textContent = busy ? 'Working…' : result ? 'Analysis complete' : !item && batch.occupiedSlots >= batch.limit ?
     'Batch is full' : item?.state === 'interrupted' ? 'Retry selected photo' : 'Analyze selected photo';
+  const dual = $('#dual-run');
+  dual.hidden = result?.mode !== 'model' || Boolean(item?.dinoLabel);
+  dual.disabled = Boolean(item?.dinoPending);
+  dual.textContent = item?.dinoPending ? 'Running DINOv2…' : 'Compare with DINOv2';
+  $('#dual-result').textContent = item?.dinoLabel
+    ? `Original photo · MobileNet: ${names[result.label]} · Experimental DINOv2: ${names[item.dinoLabel]}. ${result.label === item.dinoLabel ? 'Both top labels agree.' : 'The top labels differ.'}`
+    : item?.dinoError || '';
   const status = result?.mode === 'model' ? names[result.prediction ?? result.label] :
     result?.mode === 'quality' ? 'Retake photo' : item?.state === 'failed' ? 'Photo skipped' : item?.error ? 'Scan interrupted' :
     item?.state === 'analyzing' ? 'Analyzing…' : 'Ready to scan';
@@ -145,7 +152,7 @@ export function mountScanner(status, refreshStatus) {
           <figcaption><small id="feature-origin">PlantDoc reference label</small><strong id="feature-label"></strong></figcaption>
         </figure>
         <section class="bench-inspector"><h2>Model readout</h2><div id="specimen-result" aria-live="polite"></div>
-          <button id="feature-add"></button>
+          <button id="feature-add"></button><button class="btn" id="dual-run" hidden>Compare with DINOv2</button><p id="dual-result" aria-live="polite"></p>
           <p class="bench-limit">Healthy field leaves can receive high disease scores. <a href="#evidence">Compare field results ↗</a></p>
         </section>
       </div>
@@ -223,6 +230,25 @@ export function mountScanner(status, refreshStatus) {
     updateFeature();
   };
   $('#zoom').onclick = () => { magnified = !magnified; updateFeature(); };
+  $('#dual-run').onclick = async () => {
+    const item = activeBatchId === null ? batch.items.find(entry => entry.reference?.key === activeReference.key) : batch.items.find(entry => entry.id === activeBatchId);
+    if (!item?.file || item.dinoPending) return;
+    item.dinoPending = true;
+    item.dinoError = '';
+    updateFeature();
+    try {
+      const response = await fetch('/api/compare-models', {method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({image:await imageData(item.file)}), signal:AbortSignal.timeout(90000)});
+      const data = await response.json();
+      if (!response.ok || !labels.includes(data.dinov2_label) || data.label !== item.result.label) throw Error(data.error || 'Could not compare these predictions.');
+      item.dinoLabel = data.dinov2_label;
+    } catch (error) {
+      item.dinoError = error.message;
+    } finally {
+      item.dinoPending = false;
+      if ($('#dual-run')) updateFeature();
+    }
+  };
   $('#feature-add').onclick = async () => {
     const sample = activeReference;
     let item = activeBatchId === null ? batch.items.find(entry => entry.reference?.key === sample.key) : batch.items.find(entry => entry.id === activeBatchId);

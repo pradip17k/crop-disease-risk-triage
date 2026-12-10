@@ -207,3 +207,7 @@ Fitted a class-balanced linear probe on 475 source training photos using frozen 
 ### 10 December 2026 — candidate comparison in the app
 
 Research & evidence and the README now compare the deployed MobileNet scanner with the experimental DINOv2 probe. The app reads the saved comparison and checks its baseline fingerprint, class order and historical matrix against the evaluation. Verified the four comparison rows in Chrome at the local evidence URL. Passed 87 Python and 10 JavaScript tests. Independent field evaluation and candidate calibration are pending.
+
+### 10 December 2026 — optional live DINOv2 comparison
+
+The workbench can now score a selected photo with the frozen DINOv2 encoder and trained readout alongside MobileNet. MobileNet supplies the triage action. Verified the live endpoint against the archived predictions for all 25 demo references and the comparison button in Chrome on Healthy · Field 2. All 97 existing tests passed. Independent field evaluation and candidate calibration remain pending.
