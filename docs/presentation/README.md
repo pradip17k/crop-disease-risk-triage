@@ -31,6 +31,10 @@ DINOv2 is a frozen, pretrained image encoder. The team fitted a four-class linea
 
 Reported contributions include integrating the local model with the web application, reviewing predictions and evaluation results, organizing training photos and GitHub, preparing duplicate and split-overlap checks and contributing to documentation. Confirm team members' names and individual responsibilities before presenting. Next milestone: verify fresh field labels and evaluate on held-out plants or capture sessions.
 
+## App walkthrough
+
+The 90-second narrated walkthrough uses six captures from the running app to show upload, leaf inspection, model comparison, batch review and field results. [Download the video (MP4)](https://raw.githubusercontent.com/pradip17k/crop-disease-risk-triage/main/docs/presentation/cropcare-walkthrough.mp4)
+
 ## Actual interface screenshots
 
 ![Desktop scanner with a real field photo](workbench.png)

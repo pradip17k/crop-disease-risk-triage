@@ -215,3 +215,7 @@ The workbench can now score a selected photo with the frozen DINOv2 encoder and 
 ### Final-review resources for Gamma
 
 Added a whole-project source brief and five interface screenshots in docs/presentation. Captured the model comparison and evaluation in Chrome against the running local app. This documentation update introduces no new measurements.
+
+### 12 December 2026 — walkthrough for teammates
+
+Added the narrated app walkthrough to the presentation resources and linked it from the README. Verified the copy against the original MP4. All 87 Python tests and 10 JavaScript tests passed.

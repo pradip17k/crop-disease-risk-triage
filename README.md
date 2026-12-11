@@ -2,7 +2,7 @@
 
 A local web app that screens photos from one tomato plant or crop. The bundled MobileNetV3-Small model scores four classes: healthy, early blight, late blight and Septoria leaf spot.
 
-[Final-review project brief and interface screenshots](docs/presentation/README.md)
+[Final-review project brief and interface screenshots](docs/presentation/README.md) · [Download the narrated app walkthrough (MP4)](https://raw.githubusercontent.com/pradip17k/crop-disease-risk-triage/main/docs/presentation/cropcare-walkthrough.mp4)
 
 ## Latest field comparison
 
